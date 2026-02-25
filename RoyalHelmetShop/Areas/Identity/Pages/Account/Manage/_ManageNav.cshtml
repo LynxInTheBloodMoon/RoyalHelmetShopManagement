@@ -1,0 +1,45 @@
+﻿@inject SignInManager<ApplicationUser> SignInManager
+@{
+	var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+
+<ul class="nav nav-tabs card-header-tabs manage-nav-tabs" role="tablist">
+	<li class="nav-item">
+		<a class="nav-link @ManageNavPages.IndexNavClass(ViewContext)"
+		   id="profile"
+		   asp-page="./Index">
+			<i class="fas fa-user-circle me-2"></i>Hồ sơ
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link @ManageNavPages.MyOrdersNavClass(ViewContext)"
+		   id="my-orders"
+		   asp-page="./MyOrders">
+			<i class="fas fa-shopping-bag me-2"></i>Đơn hàng của tôi
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link @ManageNavPages.EmailNavClass(ViewContext)"
+		   id="email"
+		   asp-page="./Email">
+			<i class="fas fa-envelope me-2"></i>Email
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext)"
+		   id="change-password"
+		   asp-page="./ChangePassword">
+			<i class="fas fa-key me-2"></i>Mật khẩu
+		</a>
+	</li>
+	@if (hasExternalLogins)
+	{
+		<li class="nav-item">
+			<a class="nav-link @ManageNavPages.ExternalLoginsNavClass(ViewContext)"
+			   id="external-login"
+			   asp-page="./ExternalLogins">
+				<i class="fas fa-link me-2"></i>Liên kết ngoài
+			</a>
+		</li>
+	}
+</ul>

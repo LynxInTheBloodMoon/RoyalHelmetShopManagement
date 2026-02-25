@@ -1,0 +1,76 @@
+﻿@model RoyalHelmetShop.Models.Category
+@{
+    ViewData["Title"] = "Chi tiết danh mục";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                    <i class="fas fa-info-circle"></i> Chi tiết danh mục
+                </h4>
+            </div>
+
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <!-- Tên danh mục -->
+                    <dt class="col-sm-3 fw-semibold text-muted">
+                        @Html.DisplayNameFor(model => model.CategoryName)
+                    </dt>
+                    <dd class="col-sm-9 fw-medium">
+                        @Html.DisplayFor(model => model.CategoryName)
+                    </dd>
+
+                    <!-- Slug -->
+                    <dt class="col-sm-3 fw-semibold text-muted">
+                        @Html.DisplayNameFor(model => model.Slug)
+                    </dt>
+                    <dd class="col-sm-9">
+                        <code class="bg-light px-2 py-1 rounded small">@Html.DisplayFor(model => model.Slug)</code>
+                    </dd>
+
+                    <!-- Trạng thái -->
+                    <dt class="col-sm-3 fw-semibold text-muted">
+                        @Html.DisplayNameFor(model => model.Status)
+                    </dt>
+                    <dd class="col-sm-9">
+                        <span class="badge @(Model.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">
+                            @(Model.Status == "ACTIVE" ? "Hoạt động" : "Tạm ẩn")
+                        </span>
+                    </dd>
+
+                    <!-- Danh mục cha -->
+                    <dt class="col-sm-3 fw-semibold text-muted">
+                        @Html.DisplayNameFor(model => model.ParentCategory)
+                    </dt>
+                    <dd class="col-sm-9">
+                        @if (Model.ParentCategory != null)
+                        {
+                            <span class="text-muted small">
+                                <i class="fas fa-level-up-alt fa-rotate-90 me-1"></i>
+                                @Model.ParentCategory.CategoryName
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-light border-0 py-3">
+                <div class="d-flex gap-2 justify-content-end">
+                    <a asp-action="Edit" asp-route-id="@Model.CategoryId" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-2"></i> Chỉnh sửa
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

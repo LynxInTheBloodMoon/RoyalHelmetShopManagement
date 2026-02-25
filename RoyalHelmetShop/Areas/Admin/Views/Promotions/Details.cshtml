@@ -1,0 +1,105 @@
+﻿@model RoyalHelmetShop.Models.Promotion
+
+@{
+    ViewData["Title"] = $"Chi tiết mã {Model.PromoCode}";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Chi tiết khuyến mãi</h3>
+            <p class="text-secondary small mb-0">Thông tin chương trình ưu đãi.</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.PromotionId" class="btn btn-primary fw-bold shadow-sm">
+            <i class="fas fa-edit me-2"></i> Chỉnh sửa
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.PromotionId" class="btn btn-outline-danger shadow-sm"
+           onclick="return confirm('Bạn có chắc muốn xóa mã này?');">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-gradient py-4 border-0 text-center text-white"
+                 style="background: linear-gradient(135deg, #eab308, #fbbf24);">
+                <i class="fas fa-gift fa-3x mb-2 opacity-75"></i>
+                <h2 class="fw-bold font-monospace mb-0 text-white">@Model.PromoCode</h2>
+                <div class="mt-2 badge bg-white text-dark shadow-sm px-3 py-2 fs-6">
+                    @if (Model.PromotionType == "PERCENTAGE")
+                    {
+                        <span>Giảm @Model.Value.ToString("N0")%</span>
+                    }
+                    else
+                    {
+                        <span>Giảm @Model.Value.ToString("N0") ₫</span>
+                    }
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6 border-end">
+                        <div class="mb-4">
+                            <label class="text-muted small fw-bold text-uppercase">Mô tả chương trình</label>
+                            <div class="fw-medium text-navy mt-1">@Model.Description</div>
+                        </div>
+                        <div>
+                            <label class="text-muted small fw-bold text-uppercase">Loại giảm giá</label>
+                            <div class="mt-1">
+                                @if (Model.PromotionType == "PERCENTAGE")
+                                {
+                                    <span class="badge bg-info-soft text-info"><i class="fas fa-percentage me-1"></i> Theo phần trăm</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success-soft text-success"><i class="fas fa-money-bill-wave me-1"></i> Tiền mặt</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 ps-md-4">
+                        <div class="mb-4">
+                            <label class="text-muted small fw-bold text-uppercase">Thời gian áp dụng</label>
+                            <div class="d-flex align-items-center mt-2 text-dark">
+                                <i class="far fa-calendar-alt text-primary me-2"></i>
+                                <span>@Model.StartDate.ToString("dd/MM/yyyy")</span>
+                                <span class="mx-2 text-muted">&rarr;</span>
+                                <span>@Model.EndDate.ToString("dd/MM/yyyy")</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-muted small fw-bold text-uppercase">Trạng thái hiện tại</label>
+                            <div class="mt-2">
+                                @{
+                                    var now = DateTime.Now;
+                                    if (now > Model.EndDate)
+                                    {
+                                        <span class="text-danger fw-bold"><i class="fas fa-times-circle me-1"></i> Đã hết hạn</span>
+                                    }
+                                    else if (now < Model.StartDate)
+                                    {
+                                        <span class="text-warning fw-bold"><i class="fas fa-clock me-1"></i> Sắp diễn ra</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> Đang hoạt động</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

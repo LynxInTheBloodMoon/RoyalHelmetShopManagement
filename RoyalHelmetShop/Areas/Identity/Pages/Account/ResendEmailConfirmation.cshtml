@@ -1,0 +1,57 @@
+﻿@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Gửi lại email xác nhận";
+}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="card shadow-lg border-0" style="width: 100%; max-width: 500px; border-radius: var(--radius-xl);">
+
+        <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #000033, #000055); border-radius: var(--radius-xl) var(--radius-xl) 0 0;">
+            <div class="mb-3">
+                <i class="fas fa-envelope-open-text fa-3x" style="color: #eab308;"></i>
+            </div>
+            <h3 class="fw-bold text-white mb-0">KÍCH HOẠT TÀI KHOẢN</h3>
+            <p class="mb-0 mt-2" style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">
+                Nhập email của bạn để nhận lại mã xác thực
+            </p>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <form method="post">
+                <div asp-validation-summary="All" class="text-danger mb-3 text-center small" role="alert"></div>
+
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           aria-required="true"
+                           placeholder="name@example.com"
+                           style="background-color: #f8f9fa; border: 2px solid #e0e0e0; border-radius: var(--radius-md); color: #000033;"
+                           onfocus="this.style.borderColor='#000033'; this.style.boxShadow='0 0 0 3px rgba(0, 0, 51, 0.1)';"
+                           onblur="this.style.borderColor='#e0e0e0'; this.style.boxShadow='none';" />
+                    <label asp-for="Input.Email" class="form-label" style="color: #64748b;">
+                        <i class="fas fa-envelope me-2"></i>Nhập địa chỉ Email
+                    </label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn w-100 py-3 fw-bold shadow-sm"
+                        style="background: linear-gradient(135deg, #eab308, #fbbf24); color: #000033; border: none; border-radius: var(--radius-md); font-size: 1.1rem; transition: all 0.3s ease;"
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgba(234, 179, 8, 0.4)';"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    <i class="fas fa-paper-plane me-2"></i>Gửi lại Email
+                </button>
+            </form>
+        </div>
+
+        <div class="card-footer text-center py-3 bg-white border-0">
+            <a asp-page="./Login" class="text-decoration-none fw-bold" style="color: #000033;">
+                <i class="fas fa-arrow-left me-1"></i> Quay lại Đăng nhập
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

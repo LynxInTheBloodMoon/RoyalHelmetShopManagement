@@ -1,0 +1,63 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.ProductImage>
+
+@{
+    ViewData["Title"] = "Quản lý Ảnh";
+    var variantId = ViewBag.VariantId;
+    var variantName = ViewBag.VariantName;
+}
+
+<h2>Quản lý Ảnh cho: @variantName</h2>
+<hr />
+
+<!-- 1. FORM UPLOAD ẢNH MỚI -->
+<div class="row">
+    <div class="col-md-6">
+        <h4>Upload ảnh mới</h4>
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+            <!-- Gửi kèm VariantID (ID của biến thể) -->
+            <input type="hidden" name="variantId" value="@variantId" />
+
+            <div class="form-group mb-3">
+                <label class="control-label">Chọn tệp ảnh</label>
+                <!-- Thẻ input 'file' là quan trọng nhất -->
+                <input type="file" name="file" class="form-control" accept="image/*" required />
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Upload" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<hr />
+
+<!-- 2. DANH SÁCH ẢNH HIỆN TẠI -->
+<h4>Ảnh hiện tại</h4>
+<div class="row mt-3">
+    @if (!Model.Any())
+    {
+        <p>Chưa có ảnh nào cho biến thể này.</p>
+    }
+
+    @foreach (var item in Model)
+    {
+        <div class="col-md-3" style="margin-bottom: 15px;">
+            <div class="card">
+                <img src="@Url.Content(item.ImageUrl)" class="card-img-top" alt="Ảnh sản phẩm" style="height: 200px; object-fit: cover;">
+                <div class.card-body text-center">
+
+                    <!-- Nút Xóa ảnh -->
+                    <form asp-action="Delete" asp-route-id="@item.ImageId" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa ảnh này?');">
+                        <button type_submit" class="btn btn-danger btn-sm mt-2">Xóa</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" asp-controller="ProductVariants">Quay lại danh sách Biến thể</a>
+</div>

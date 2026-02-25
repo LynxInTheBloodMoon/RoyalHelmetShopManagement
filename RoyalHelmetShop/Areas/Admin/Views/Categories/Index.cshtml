@@ -1,0 +1,135 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-navy mb-1">Danh mục sản phẩm</h3>
+        <p class="text-secondary small mb-0">Quản lý cấu trúc nhóm hàng hóa của cửa hàng.</p>
+    </div>
+    <div class="col-md-6">
+        <div class="d-flex justify-content-md-end gap-2 mt-3 mt-md-0">
+            <form asp-action="Index" method="get" class="d-flex">
+                <div class="input-group shadow-sm">
+                    <input type="text" name="searchString" class="form-control border-end-0"
+                           placeholder="Tìm tên danh mục..."
+                           value="@ViewData["CurrentFilter"]">
+                    <button class="btn btn-white border border-start-0 text-muted" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <a asp-action="Create" class="btn btn-primary shadow-sm fw-bold d-flex align-items-center">
+                <i class="fas fa-plus me-2"></i> Thêm mới
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-layer-group me-2"></i>Tất cả danh mục</h6>
+        <span class="badge bg-light text-secondary border">Tổng: @Model.Count()</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 border-0 text-uppercase small fw-bold">Tên danh mục</th>
+                        <th class="border-0 text-uppercase small fw-bold">Slug (URL)</th>
+                        <th class="border-0 text-uppercase small fw-bold">Trạng thái</th>
+                        <th class="border-0 text-uppercase small fw-bold">Danh mục cha</th>
+                        <th class="border-0 text-end pe-4 text-uppercase small fw-bold">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded p-2 me-3 border d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        @if (item.ParentCategory == null)
+                                        {
+                                            <i class="fas fa-folder text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-folder-open text-info opacity-75"></i>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-navy">@item.CategoryName</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <code class="text-muted bg-light px-2 py-1 rounded small border">/@item.Slug</code>
+                            </td>
+
+                            <td>
+                                @if (item.Status == "ACTIVE")
+                                {
+                                    <span class="badge bg-success-soft text-success rounded-pill px-3">
+                                        ● Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-soft text-secondary rounded-pill px-3">
+                                        ● Tạm ẩn
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.ParentCategory != null)
+                                {
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fas fa-level-up-alt fa-rotate-90 me-1 text-muted"></i>
+                                        @item.ParentCategory.CategoryName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small fst-italic">— Gốc —</span>
+                                }
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-info" title="Chi tiết">
+                                        <i class="fas fa-info-circle"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                       onclick="return confirm('CẢNH BÁO: Xóa danh mục cha có thể ảnh hưởng đến danh mục con và sản phẩm. Bạn chắc chắn chứ?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="fas fa-folder-open fa-3x text-muted opacity-25"></i>
+        </div>
+        <h5 class="text-muted">Chưa có danh mục nào</h5>
+        <a asp-action="Create" class="btn btn-sm btn-primary mt-2">Tạo danh mục ngay</a>
+    </div>
+}

@@ -1,0 +1,254 @@
+﻿@model RoyalHelmetShop.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết Đơn hàng";
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h2 class="section-title" style="color: #000033;">CHI TIẾT ĐƠN HÀNG</h2>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-top: 1rem;">
+                Mã đơn hàng: <strong style="color: #eab308;">@Model.OrderCode</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: var(--radius-lg);">
+                <div class="card-header" style="background: linear-gradient(135deg, #000033, #000055); color: white; padding: 1.25rem;">
+                    <h5 class="mb-0 fw-bold text-white">
+                        <i class="fas fa-shipping-fast me-2 text-warning"></i>Thông tin giao hàng
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 mb-3" style="color: var(--text-secondary); font-weight: 600;">
+                            <i class="fas fa-info-circle me-2" style="color: #000033;"></i>Trạng thái
+                        </dt>
+                        <dd class="col-sm-7 mb-3">
+                            @{
+                                var statusColor = Model.OrderStatus == "DELIVERED" ? "#28a745" :
+                                Model.OrderStatus == "CANCELLED" ? "#dc3545" : "#eab308";
+                                var statusText = Model.OrderStatus switch
+                                {
+                                    "PENDING" => "Chờ xử lý",
+                                    "PAID" => "Đã thanh toán",
+                                    "SHIPPED" => "Đang giao",
+                                    "DELIVERED" => "Hoàn thành",
+                                    "CANCELLED" => "Đã hủy",
+                                    _ => Model.OrderStatus
+                                };
+                            }
+                            <span class="badge" style="background-color: @statusColor; color: white; padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: var(--radius-md);">
+                                @statusText
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-5 mb-3" style="color: var(--text-secondary); font-weight: 600;">
+                            <i class="fas fa-calendar-alt me-2" style="color: #000033;"></i>Ngày đặt
+                        </dt>
+                        <dd class="col-sm-7 mb-3" style="color: var(--text-primary); font-weight: 600;">
+                            @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-5 mb-3" style="color: var(--text-secondary); font-weight: 600;">
+                            <i class="fas fa-user me-2" style="color: #000033;"></i>Người nhận
+                        </dt>
+                        <dd class="col-sm-7 mb-3" style="color: var(--text-primary); font-weight: 600;">
+                            @Model.ReceiverName
+                        </dd>
+
+                        <dt class="col-sm-5 mb-3" style="color: var(--text-secondary); font-weight: 600;">
+                            <i class="fas fa-phone me-2" style="color: #000033;"></i>SĐT
+                        </dt>
+                        <dd class="col-sm-7 mb-3" style="color: var(--text-primary); font-weight: 600;">
+                            @Model.ReceiverPhoneNumber
+                        </dd>
+
+                        <dt class="col-sm-5 mb-0" style="color: var(--text-secondary); font-weight: 600;">
+                            <i class="fas fa-map-marker-alt me-2" style="color: #000033;"></i>Địa chỉ
+                        </dt>
+                        <dd class="col-sm-7 mb-0" style="color: var(--text-primary); font-weight: 600;">
+                            @Model.ShippingAddress
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: var(--radius-lg); overflow: hidden;">
+                <div class="card-header" style="background: linear-gradient(135deg, #000033, #000055); color: white; padding: 1.25rem;">
+                    <h5 class="mb-0 fw-bold text-white">
+                        <i class="fas fa-box-open me-2 text-warning"></i>Sản phẩm đã mua
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <tbody>
+                                @if (Model.OrderItems != null)
+                                {
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        <tr style="border-bottom: 1px solid var(--border);">
+                                            <td style="padding: 1rem;">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@(item.SnapshotImage ?? "/images/placeholder.jpg")"
+                                                         class="rounded border me-3"
+                                                         style="width: 60px; height: 60px; object-fit: cover;">
+
+                                                    <div>
+                                                        @if (item.Variant != null && item.Variant.Product != null)
+                                                        {
+                                                            <strong style="color: var(--text-primary); font-size: 1rem;">
+                                                                @item.Variant.Product.ProductName
+                                                            </strong>
+                                                            <div class="small mt-1 text-muted">
+                                                                <span class="badge bg-light text-dark border">@item.Variant.Color</span>
+                                                                <span class="badge bg-light text-dark border">@item.Variant.Size</span>
+                                                            </div>
+
+                                                            @if (Model.OrderStatus == "DELIVERED")
+                                                            {
+                                                                <div class="mt-2">
+                                                                    <a asp-controller="Review" asp-action="Create"
+                                                                       asp-route-productId="@item.Variant.ProductId"
+                                                                       asp-route-orderCode="@Model.OrderCode"
+                                                                       class="btn btn-sm btn-warning fw-bold text-dark"
+                                                                       style="font-size: 0.8rem; padding: 2px 8px;">
+                                                                        <i class="fas fa-star me-1"></i> Viết đánh giá
+                                                                    </a>
+                                                                </div>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <strong class="text-muted">@(item.SnapshotProductName ?? "Sản phẩm cũ")</strong>
+                                                            <span class="badge bg-secondary ms-1" style="font-size: 0.6rem;">Ngừng kinh doanh</span>
+                                                            <div class="small mt-1 text-muted">
+                                                                @(item.SnapshotColor ?? "?") / @(item.SnapshotSize ?? "?")
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td style="padding: 1rem;" class="text-center fw-bold text-secondary">x @item.Quantity</td>
+                                            <td class="text-end" style="padding: 1rem; font-weight: 700; color: #dc2626;">
+                                                @item.LineTotal.ToString("N0") ₫
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot style="border-top: 2px solid var(--border); background-color: #f8f9fa;">
+                                <tr>
+                                    <td colspan="2" style="padding: 1rem; color: var(--text-secondary); font-weight: 600;">
+                                        Tạm tính
+                                    </td>
+                                    <td class="text-end" style="padding: 1rem; color: var(--text-primary); font-weight: 700;">
+                                        @{
+                                            var subTotal = Model.OrderItems?.Sum(i => i.LineTotal) ?? 0;
+                                            var discount = subTotal - Model.TotalAmount;
+                                        }
+                                        @subTotal.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                                @if (discount > 0)
+                                {
+                                    <tr style="color: var(--success);">
+                                        <td colspan="2" style="padding: 1rem; font-weight: 600;">
+                                            <i class="fas fa-gift me-2"></i>Giảm giá
+                                        </td>
+                                        <td class="text-end" style="padding: 1rem; font-weight: 700;">
+                                            - @discount.ToString("N0") ₫
+                                        </td>
+                                    </tr>
+                                }
+                                <tr style="background-color: white; border-top: 2px solid var(--border);">
+                                    <td colspan="2" style="padding: 1.25rem; font-size: 1.2rem; font-weight: 700; color: #000033;">
+                                        TỔNG CỘNG
+                                    </td>
+                                    <td class="text-end" style="padding: 1.25rem; font-size: 1.4rem; font-weight: 800; color: #dc2626;">
+                                        @Model.TotalAmount.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Notes))
+    {
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-radius: var(--radius-lg);">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3" style="color: #000033;">
+                            <i class="fas fa-sticky-note me-2" style="color: #eab308;"></i>Ghi chú đơn hàng
+                        </h5>
+                        <p class="text-secondary mb-0" style="line-height: 1.6;">@Model.Notes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="mt-5 d-flex gap-3 flex-wrap justify-content-center">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-lg btn-outline-navy">
+            <i class="fas fa-home me-2"></i>Về trang chủ
+        </a>
+        <button onclick="window.print()" class="btn btn-lg btn-gold shadow-sm">
+            <i class="fas fa-print me-2"></i>In hóa đơn
+        </button>
+    </div>
+</div>
+
+<style>
+    .btn-outline-navy {
+        border: 2px solid #000033;
+        color: #000033;
+        font-weight: 600;
+        background: transparent;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-md);
+        transition: all 0.3s;
+    }
+
+        .btn-outline-navy:hover {
+            background-color: #000033;
+            color: white;
+        }
+
+    .btn-gold {
+        background: linear-gradient(135deg, #eab308, #fbbf24);
+        color: #000033;
+        border: none;
+        font-weight: 700;
+        padding: 0.75rem 2rem;
+        border-radius: var(--radius-md);
+        transition: all 0.3s;
+    }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(234, 179, 8, 0.4);
+        }
+
+    @@media print {
+        .btn, nav, footer {
+            display: none !important;
+        }
+
+        .card {
+            border: 1px solid #ddd !important;
+            box-shadow: none !important;
+        }
+    }
+</style>

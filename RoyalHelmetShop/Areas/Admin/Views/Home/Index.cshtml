@@ -1,0 +1,404 @@
+﻿@model RoyalHelmetShop.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tổng quan quản trị";
+}
+
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h6 class="text-muted text-uppercase fw-bold small mb-1">Dashboard</h6>
+        <h2 class="fw-bold text-navy mb-0">Tổng quan hôm nay</h2>
+        <p class="text-secondary mb-0 mt-1">
+            Dữ liệu cập nhật lúc: <span class="fw-bold text-dark">@DateTime.Now.ToString("HH:mm - dd/MM/yyyy")</span>
+        </p>
+    </div>
+    <div class="d-none d-md-block">
+        <a asp-controller="Reports" asp-action="Index" class="btn btn-primary shadow-sm fw-bold">
+            <i class="fas fa-file-invoice me-2"></i> Xem báo cáo chi tiết
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-muted small fw-bold mb-1">Tổng Doanh thu</h6>
+                        <h3 class="fw-bold text-navy mb-0">@Model.TotalRevenue.ToString("N0") ₫</h3>
+                    </div>
+                    <div class="bg-warning-soft rounded p-2 text-warning">
+                        <i class="fas fa-coins fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-primary">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-muted small fw-bold mb-1">Tổng Đơn hàng</h6>
+                        <h3 class="fw-bold text-navy mb-0">@Model.TotalOrders</h3>
+                    </div>
+                    <div class="bg-primary-soft rounded p-2 text-primary">
+                        <i class="fas fa-shopping-bag fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-info">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-muted small fw-bold mb-1">Khách hàng</h6>
+                        <h3 class="fw-bold text-navy mb-0">@Model.TotalCustomers</h3>
+                    </div>
+                    <div class="bg-info-soft rounded p-2 text-info">
+                        <i class="fas fa-users fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger bg-danger-soft">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-danger small fw-bold mb-1">Cần xử lý</h6>
+                        <h3 class="fw-bold text-danger mb-0">@Model.PendingOrders</h3>
+                    </div>
+                    <div class="bg-white rounded p-2 text-danger border border-danger">
+                        <i class="fas fa-clock fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-chart-line me-2 text-warning"></i>Biểu đồ Doanh thu</h6>
+                <ul class="nav nav-pills card-header-pills small" id="revenueTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold py-1 px-3" id="daily-tab" data-bs-toggle="tab" data-bs-target="#daily" type="button">Tuần</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold py-1 px-3" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button">Tháng</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold py-1 px-3" id="quarterly-tab" data-bs-toggle="tab" data-bs-target="#quarterly" type="button">Quý</button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="revenueTabContent">
+                    <div class="tab-pane fade show active" id="daily" role="tabpanel">
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="monthly" role="tabpanel">
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="monthlyRevenueChartFull"></canvas>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="quarterly" role="tabpanel">
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="quarterlyRevenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-crown me-2 text-warning"></i>Top 5 Bán chạy nhất</h6>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <div style="width: 220px; height: 220px;">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+                <div class="mt-4 w-100">
+                    <ul class="list-group list-group-flush small">
+                        @for (int i = 0; i < Model.TopProductsLabels.Count && i < 3; i++)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-light">
+                                <span class="text-truncate" style="max-width: 180px;">
+                                    <span class="badge bg-light text-dark border me-2">@(i + 1)</span> @Model.TopProductsLabels[i]
+                                </span>
+                                <span class="fw-bold text-navy">@Model.TopProductsData[i].ToString("N0")</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Sắp hết hàng (Low Stock)
+                </h6>
+                <a asp-controller="ProductVariants" asp-action="Index" class="small text-decoration-none fw-bold">Nhập hàng ngay &rarr;</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-secondary">
+                            <tr>
+                                <th class="ps-4 border-0 small">Sản phẩm</th>
+                                <th class="border-0 small text-center">Size/Màu</th>
+                                <th class="border-0 small text-center text-danger fw-bold pe-4">Còn lại</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.LowStockItems != null && Model.LowStockItems.Any())
+                            {
+                                @foreach (var item in Model.LowStockItems)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-navy text-truncate" style="max-width: 200px;">
+                                                @item.Product?.ProductName
+                                            </div>
+                                            <div class="small text-muted font-monospace">@item.Sku</div>
+                                        </td>
+                                        <td class="text-center small">
+                                            <span class="badge bg-light text-dark border">@item.Color - @item.Size</span>
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            <span class="badge bg-danger-soft text-danger rounded-pill px-3">
+                                                @item.StockQuantity
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-success">
+                                        <i class="fas fa-check-circle me-2"></i> Kho hàng ổn định
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>Tỷ lệ trạng thái đơn hàng
+                </h6>
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <div style="width: 280px; height: 280px;">
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-list me-2"></i>Giao dịch mới nhất</h6>
+        <a asp-controller="Orders" asp-action="Index" class="btn btn-sm btn-outline-primary fw-bold">Tất cả đơn hàng</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 py-3 border-0">Mã đơn</th>
+                        <th class="py-3 border-0">Khách hàng</th>
+                        <th class="py-3 border-0">Ngày đặt</th>
+                        <th class="py-3 border-0">Tổng tiền</th>
+                        <th class="py-3 border-0 text-center">Trạng thái</th>
+                        <th class="py-3 border-0 text-end pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="fw-bold text-navy text-decoration-none">
+                                    @order.OrderCode
+                                </a>
+                            </td>
+                            <td><span class="fw-medium">@order.ReceiverName</span></td>
+                            <td class="text-muted small">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="fw-bold text-dark">@order.TotalAmount.ToString("N0") ₫</td>
+                            <td class="text-center">
+                                @{
+                                    var statusClass = order.OrderStatus switch
+                                    {
+                                        "Pending" => "bg-warning text-dark",
+                                        "Processing" => "bg-info text-white",
+                                        "Shipped" => "bg-primary text-white",
+                                        "Completed" => "bg-success text-white",
+                                        "Cancelled" => "bg-danger text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+                                }
+                                <span class="badge @statusClass rounded-pill px-3" style="font-size: 0.75rem;">@order.OrderStatus</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-light border text-primary">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // == 1. DOANH THU 7 NGÀY (Line - Gradient Vàng) ==
+            const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+            let gradientRev = ctxRevenue.createLinearGradient(0, 0, 0, 400);
+            gradientRev.addColorStop(0, 'rgba(234, 179, 8, 0.5)');
+            gradientRev.addColorStop(1, 'rgba(234, 179, 8, 0.0)');
+
+            new Chart(ctxRevenue, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.ChartLabels)),
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: @Html.Raw(Json.Serialize(Model.ChartData)),
+                        borderColor: '#eab308', // Vàng
+                        backgroundColor: gradientRev,
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { borderDash: [4, 4] } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // == 2. DOANH THU THEO THÁNG (Bar - Màu Navy) ==
+            new Chart(document.getElementById('monthlyRevenueChartFull'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.MonthlyRevenueLabels)),
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: @Html.Raw(Json.Serialize(Model.MonthlyRevenueData)),
+                        backgroundColor: '#000033', // Navy
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // == 3. DOANH THU THEO QUÝ (Bar - Màu Xanh Lá) ==
+            new Chart(document.getElementById('quarterlyRevenueChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.QuarterlyLabels)),
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: @Html.Raw(Json.Serialize(Model.QuarterlyData)),
+                        backgroundColor: '#10b981', // Xanh lá
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // == 4. TOP SẢN PHẨM (Doughnut) ==
+            new Chart(document.getElementById('topProductsChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.TopProductsLabels)),
+                    datasets: [{
+                        data: @Html.Raw(Json.Serialize(Model.TopProductsData)),
+                        backgroundColor: ['#000033', '#eab308', '#3b82f6', '#ef4444', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } } },
+                    cutout: '70%'
+                }
+            });
+
+            // == 5. TRẠNG THÁI ĐƠN HÀNG (Polar Area) ==
+            new Chart(document.getElementById('orderStatusChart'), {
+                type: 'polarArea',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.OrderStatusLabels)),
+                    datasets: [{
+                        data: @Html.Raw(Json.Serialize(Model.OrderStatusData)),
+                        backgroundColor: [
+                            'rgba(255, 193, 7, 0.7)',  // Pending
+                            'rgba(13, 202, 240, 0.7)', // Paid/Processing
+                            'rgba(13, 110, 253, 0.7)', // Shipped
+                            'rgba(25, 135, 84, 0.7)',  // Delivered
+                            'rgba(220, 53, 69, 0.7)'   // Cancelled
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 10 } } },
+                    scales: { r: { ticks: { display: false }, grid: { color: '#f0f0f0' } } }
+                }
+            });
+        });
+    </script>
+}

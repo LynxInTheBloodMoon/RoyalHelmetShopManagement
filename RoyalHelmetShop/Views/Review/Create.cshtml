@@ -1,0 +1,78 @@
+﻿@model RoyalHelmetShop.Models.ReviewViewModel
+@{
+    ViewData["Title"] = "Viết đánh giá";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold text-center mb-4">Đánh giá sản phẩm</h4>
+
+                    <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
+                        <img src="@Model.ProductImage" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" />
+                        <div>
+                            <h6 class="mb-0 fw-bold">@Model.ProductName</h6>
+                            <small class="text-muted">Đơn hàng: @Model.OrderCode</small>
+                        </div>
+                    </div>
+
+                    <form asp-action="Create" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="ProductId" />
+                        <input type="hidden" asp-for="ProductImage" />
+                        <input type="hidden" asp-for="ProductName" />
+                        <input type="hidden" asp-for="OrderCode" />
+
+                        <div class="mb-3 text-center">
+                            <label class="form-label fw-bold d-block">Bạn cảm thấy sản phẩm thế nào?</label>
+                            <div class="rating-stars">
+                                <input type="radio" name="Rating" id="star5" value="5" checked /><label for="star5" title="Tuyệt vời">★</label>
+                                <input type="radio" name="Rating" id="star4" value="4" /><label for="star4" title="Tốt">★</label>
+                                <input type="radio" name="Rating" id="star3" value="3" /><label for="star3" title="Bình thường">★</label>
+                                <input type="radio" name="Rating" id="star2" value="2" /><label for="star2" title="Tệ">★</label>
+                                <input type="radio" name="Rating" id="star1" value="1" /><label for="star1" title="Rất tệ">★</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Comment" class="form-label fw-bold">Chia sẻ cảm nhận</label>
+                            <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Chất lượng sản phẩm, thái độ phục vụ..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Hình ảnh thực tế (nếu có)</label>
+                            <input type="file" name="ReviewImages" multiple class="form-control" accept="image/*" />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning fw-bold text-dark py-2">Gửi đánh giá</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-stars {
+        direction: rtl;
+        font-size: 2rem;
+    }
+
+        .rating-stars input {
+            display: none;
+        }
+
+        .rating-stars label {
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+            .rating-stars input:checked ~ label, .rating-stars label:hover, .rating-stars label:hover ~ label {
+                color: #ffc107;
+            }
+</style>

@@ -1,0 +1,62 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.UserViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Người dùng";
+}
+
+<h1 class="mb-4">Quản lý Người dùng</h1>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Email / Tên người dùng</th>
+                        <th>Trạng thái Email</th>
+                        <th>Vai trò (Roles)</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        @if (item.User != null)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.User.Email)
+                                </td>
+                                <td>
+                                    @if (item.User.EmailConfirmed)
+                                    {
+                                        <span class="badge bg-success">Đã xác thực</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Chưa xác thực</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Roles != null && item.Roles.Any())
+                                    {
+                                        @string.Join(", ", item.Roles)
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Không có</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="EditRoles" asp-route-id="@item.User.Id" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit me-1"></i> Sửa vai trò
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

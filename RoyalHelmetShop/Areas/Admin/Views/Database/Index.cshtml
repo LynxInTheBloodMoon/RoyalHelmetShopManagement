@@ -1,0 +1,446 @@
+﻿@model List<FileInfo>
+@{
+    ViewData["Title"] = "Trung tâm Dữ liệu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    // --- LOGIC TÍNH TOÁN ---
+    var totalFiles = Model?.Count ?? 0;
+    var totalSize = Model?.Sum(f => f.Length) ?? 0;
+    var lastBackup = Model?.OrderByDescending(f => f.CreationTime).FirstOrDefault();
+
+    string FormatSize(long bytes)
+    {
+        string[] suffixes = { "B", "KB", "MB", "GB", "TB" };
+        int counter = 0;
+        decimal number = (decimal)bytes;
+        while (Math.Round(number / 1024) >= 1)
+        {
+            number = number / 1024;
+            counter++;
+        }
+        return string.Format("{0:n1} {1}", number, suffixes[counter]);
+    }
+}
+
+@* --- CSS CUSTOM --- *@
+<style>
+    .dashboard-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+        height: 100%; /* Để các card cùng hàng cao bằng nhau */
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+    .icon-bg {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .badge-soft-primary {
+        background-color: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+    }
+
+    .badge-soft-info {
+        background-color: rgba(54, 185, 204, 0.1);
+        color: #36b9cc;
+    }
+
+    /* Table styling cho chế độ Full Width */
+    .table-custom thead th {
+        background-color: #f8f9fc;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        color: #858796;
+        border-top: none;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    @* --- HEADER --- *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-gray-800 fw-bold"><i class="fas fa-server me-2"></i>Quản trị Dữ liệu</h2>
+            <p class="text-muted mb-0">Trung tâm điều khiển Sao lưu & Phục hồi hệ thống.</p>
+        </div>
+        <div>
+            <span class="badge bg-white text-dark border shadow-sm px-3 py-2 rounded-pill">
+                <i class="fas fa-clock me-1 text-primary"></i> @DateTime.Now.ToString("HH:mm dd/MM/yyyy")
+            </span>
+        </div>
+    </div>
+
+    @* --- ALERT MESSAGES --- *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* --- PHẦN 1: THỐNG KÊ (STATS ROW) --- *@
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase fw-bold text-primary mb-1 small">Tổng bản sao lưu</div>
+                            <div class="h3 mb-0 fw-bold text-gray-800">@totalFiles</div>
+                        </div>
+                        <div class="icon-bg bg-primary text-white shadow"><i class="fas fa-layer-group"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase fw-bold text-success mb-1 small">Dung lượng sử dụng</div>
+                            <div class="h3 mb-0 fw-bold text-gray-800">@FormatSize(totalSize)</div>
+                        </div>
+                        <div class="icon-bg bg-success text-white shadow"><i class="fas fa-hdd"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase fw-bold text-info mb-1 small">Backup gần nhất</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">
+                                @(lastBackup != null ? lastBackup.CreationTime.ToString("HH:mm dd/MM") : "--")
+                            </div>
+                            <small class="text-muted">
+                                @(lastBackup != null ? (DateTime.Now - lastBackup.CreationTime).TotalHours.ToString("F1") + " giờ trước" : "Chưa có dữ liệu")
+                            </small>
+                        </div>
+                        <div class="icon-bg bg-info text-white shadow"><i class="fas fa-history"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- PHẦN 2: KHU VỰC CHỨC NĂNG (ACTIONS ROW) --- *@
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="card dashboard-card">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-primary"><i class="fas fa-hand-pointer me-2"></i>Tác vụ Thủ công</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="small text-muted mb-2">Tạo điểm khôi phục hệ thống ngay lập tức:</label>
+                        <form asp-action="CreateBackup" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm" onclick="showLoading(this, 'Đang xử lý...')">
+                                <i class="fas fa-plus-circle me-2"></i> Tạo Backup Mới
+                            </button>
+                        </form>
+                    </div>
+
+                    <hr class="border-light" />
+
+                    <div>
+                        <label class="small text-muted mb-2">Hoặc tải file <code>.bak</code> từ máy tính:</label>
+                        <form asp-action="UploadAndRestore" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+                            <div class="input-group">
+                                <input type="file" class="form-control" name="backupFile" accept=".bak" required>
+                                <button class="btn btn-warning text-dark" type="button" data-bs-toggle="modal" data-bs-target="#confirmUploadModal">
+                                    <i class="fas fa-upload me-1"></i> Upload & Restore
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card dashboard-card border-top border-4 border-info">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 fw-bold text-info"><i class="fas fa-robot me-2"></i>Cấu hình Tự động (Auto-Backup)</h6>
+                </div>
+                <div class="card-body bg-light">
+                    <form asp-action="UpdateAutoBackupSettings" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-white rounded border">
+                            <label class="form-check-label fw-bold mb-0" for="autoBackupEnabled">Kích hoạt tự động:</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoBackupEnabled" name="AutoBackupEnabled" value="true"
+                                       @(ViewBag.AutoBackupEnabled ? "checked" : "") style="transform: scale(1.3);">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-secondary">Chu kỳ lặp lại</label>
+                                <select class="form-select" name="BackupInterval">
+                                    <!option value="24" @(ViewBag.BackupInterval == 24 ? "selected" : "")>Mỗi ngày (24h)</!option>
+                                    <!option value="12" @(ViewBag.BackupInterval == 12 ? "selected" : "")>Mỗi 12 giờ</!option>
+                                    <!option value="168" @(ViewBag.BackupInterval == 168 ? "selected" : "")>Mỗi tuần</!option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-secondary">Thời điểm chạy</label>
+                                <input type="time" class="form-control" name="BackupTime" value="@ViewBag.BackupTime">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <label class="form-label small fw-bold text-secondary">Thời gian lưu trữ</label>
+                                <span class="small fw-bold text-primary"><span id="daysOutput">@ViewBag.RetentionDays</span> ngày</span>
+                            </div>
+                            <input type="range" class="form-range" min="7" max="90" step="1" name="RetentionDays"
+                                   value="@ViewBag.RetentionDays"
+                                   oninput="document.getElementById('daysOutput').innerText = this.value">
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between mt-4">
+                            <small class="text-muted"><i class="fas fa-clock me-1"></i> Next run: <strong id="nextBackupTime" class="text-info">...</strong></small>
+                            <button type="submit" class="btn btn-info text-white btn-sm px-4 rounded-pill">
+                                <i class="fas fa-save me-1"></i> Lưu Cấu Hình
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- PHẦN 3: DANH SÁCH FILE (FULL WIDTH) --- *@
+    <div class="row">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 fw-bold text-gray-800"><i class="fas fa-archive me-2"></i>Kho lưu trữ (Backup Archive)</h6>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-danger btn-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-trash-alt me-1"></i> Dọn dẹp rác
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><h6 class="dropdown-header text-uppercase text-xs fw-bold">Tùy chọn xóa</h6></li>
+                            <li>
+                                <form asp-action="DeleteOldBackups" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="days" value="30" />
+                                    <button type="submit" class="dropdown-item small" onclick="return confirm('Xóa file cũ hơn 30 ngày?');">Cũ hơn 30 ngày</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form asp-action="DeleteOldBackups" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="days" value="0" />
+                                    <button type="submit" class="dropdown-item small text-danger fw-bold" onclick="return confirm('CẢNH BÁO: Xóa TOÀN BỘ file?');">Xóa TẤT CẢ</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4" style="width: 40%;">Tên tập tin</th>
+                                    <th style="width: 20%;">Thời gian tạo</th>
+                                    <th style="width: 15%;">Kích thước</th>
+                                    <th class="text-end pe-4" style="width: 25%;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var file in Model)
+                                    {
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    @if (file.Name.Contains("Auto"))
+                                                    {
+                                                        <div class="icon-bg bg-light text-info me-3 flex-shrink-0" style="width:40px; height:40px; font-size:1.1rem"><i class="fas fa-robot"></i></div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="icon-bg bg-light text-primary me-3 flex-shrink-0" style="width:40px; height:40px; font-size:1.1rem"><i class="fas fa-user-cog"></i></div>
+                                                    }
+
+                                                    <div>
+                                                        <div class="fw-bold text-dark">@file.Name</div>
+                                                        @if (file.Name.Contains("Auto"))
+                                                        {
+                                                            <span class="badge badge-soft-info rounded-pill" style="font-size: 0.7rem">Auto Backup</span>
+                                                        }
+                                                        else
+                                                        {
+
+                                                            <span class="badge badge-soft-primary rounded-pill" style="font-size: 0.7rem">Manual</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="small text-muted">@file.CreationTime.ToString("dd/MM/yyyy")</div>
+                                                <div class="fw-bold text-dark h6 mb-0">@file.CreationTime.ToString("HH:mm")</div>
+                                            </td>
+                                            <td><span class="fw-bold text-secondary">@FormatSize(file.Length)</span></td>
+                                            <td class="text-end pe-4">
+                                                <div class="btn-group shadow-sm rounded">
+                                                    <a asp-action="Download" asp-route-fileName="@file.Name" class="btn btn-white border btn-sm text-primary" title="Tải xuống">
+                                                        <i class="fas fa-download"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-white border btn-sm text-warning"
+                                                            data-bs-toggle="modal" data-bs-target="#restoreModal"
+                                                            data-filename="@file.Name" title="Restore">
+                                                        <i class="fas fa-undo"></i>
+                                                    </button>
+
+                                                    <form asp-action="Delete" method="post" class="d-inline"
+                                                          onsubmit="return confirm('⚠️ Xóa file: @file.Name ?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="fileName" value="@file.Name" />
+                                                        <button type="submit" class="btn btn-white border btn-sm text-danger" title="Xóa">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-5">
+                                            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="64" class="mb-3 opacity-50" alt="Empty">
+                                            <p class="text-muted mb-0">Chưa có bản backup nào.</p>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- CÁC MODAL HỖ TRỢ (Upload Confirm & Restore Confirm) --- *@
+<div class="modal fade" id="confirmUploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-warning">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title fw-bold">Xác nhận Upload & Restore</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn đang tải lên một file backup từ bên ngoài.</p>
+                <p class="text-danger fw-bold">Dữ liệu hiện tại sẽ bị GHI ĐÈ hoàn toàn!</p>
+                <p>Hành động này không thể hoàn tác.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" form="uploadForm" class="btn btn-danger" onclick="document.querySelector('form[enctype]').submit()">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="restoreModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <form asp-action="Restore" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Xác nhận Restore</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <h5 class="fw-bold mt-3">Khôi phục từ file này?</h5>
+                    <div class="bg-light p-2 rounded my-3 fw-bold text-break" id="modalFileNameDisplay">...</div>
+                    <p class="text-danger small">Dữ liệu hiện tại sẽ mất vĩnh viễn.</p>
+                    <input type="hidden" name="fileName" id="modalFileNameInput" />
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Đồng ý Restore</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // JS Xử lý Modal Restore
+        var restoreModal = document.getElementById('restoreModal');
+        restoreModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var fileName = button.getAttribute('data-filename');
+            document.getElementById('modalFileNameDisplay').innerText = fileName;
+            document.getElementById('modalFileNameInput').value = fileName;
+        });
+
+        // JS Loading
+        function showLoading(btn, text) {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> ' + text;
+            btn.style.opacity = "0.7";
+            btn.style.pointerEvents = "none";
+        }
+
+        // JS Tính giờ backup tiếp theo
+        function calculateNextBackup() {
+            const timeInput = document.querySelector('input[name="BackupTime"]');
+            const intervalSelect = document.querySelector('select[name="BackupInterval"]');
+            if (!timeInput || !intervalSelect) return;
+
+            const [hours, minutes] = timeInput.value.split(':');
+            const interval = parseInt(intervalSelect.value);
+            let now = new Date();
+            let next = new Date();
+            next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            while (next <= now) { next.setTime(next.getTime() + interval * 3600000); }
+
+            const opts = { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('nextBackupTime').textContent = next.toLocaleDateString('vi-VN', opts);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateNextBackup();
+            document.querySelector('input[name="BackupTime"]').addEventListener('change', calculateNextBackup);
+            document.querySelector('select[name="BackupInterval"]').addEventListener('change', calculateNextBackup);
+        });
+    </script>
+}

@@ -1,0 +1,161 @@
+﻿@model RoyalHelmetShop.Models.ProductVariant
+
+@{
+    ViewData["Title"] = $"Chi tiết biến thể {Model.Sku}";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Chi tiết biến thể</h3>
+            <p class="text-secondary small mb-0">SKU: <span class="fw-bold text-dark">@Model.Sku</span></p>
+        </div>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.VariantId" class="btn btn-primary fw-bold shadow-sm">
+            <i class="fas fa-edit me-2"></i> Chỉnh sửa
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-info-circle me-2"></i>Thông tin cơ bản</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted fw-bold" style="width: 140px;">Sản phẩm gốc:</td>
+                            <td>
+                                @if (Model.Product != null)
+                                {
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductId" class="text-decoration-none fw-bold text-primary">
+                                        @Model.Product.ProductName
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Không xác định</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Mã SKU:</td>
+                            <td><span class="badge bg-light text-dark border font-monospace fs-6">@Model.Sku</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Trạng thái:</td>
+                            <td>
+                                @if (Model.Status == "ACTIVE")
+                                {
+                                    <span class="badge bg-success-soft text-success rounded-pill px-3">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-soft text-danger rounded-pill px-3">Ngừng kinh doanh</span>
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <hr class="my-3 text-secondary opacity-25">
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded border text-center h-100">
+                            <div class="text-muted small text-uppercase fw-bold mb-2">Giá bán</div>
+                            <h4 class="fw-bold text-success mb-0">@Model.Price.ToString("N0") ₫</h4>
+                            @if (Model.ListPrice > Model.Price)
+                            {
+                                <div class="small text-muted text-decoration-line-through mt-1">@Model.ListPrice?.ToString("N0") ₫</div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded border text-center h-100">
+                            <div class="text-muted small text-uppercase fw-bold mb-2">Tồn kho</div>
+                            @if (Model.StockQuantity > 0)
+                            {
+                                <h4 class="fw-bold text-navy mb-0">@Model.StockQuantity</h4>
+                                <div class="small text-success mt-1">Sẵn sàng bán</div>
+                            }
+                            else
+                            {
+                                <h4 class="fw-bold text-danger mb-0">0</h4>
+                                <div class="small text-danger mt-1">Hết hàng</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6 class="fw-bold text-navy mb-3">Thuộc tính</h6>
+                    <div class="d-flex gap-3">
+                        <div class="d-flex align-items-center border px-3 py-2 rounded bg-white">
+                            <i class="fas fa-palette text-secondary me-2"></i>
+                            <div>
+                                <div class="small text-muted">Màu sắc</div>
+                                <div class="fw-bold">@Model.Color</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center border px-3 py-2 rounded bg-white">
+                            <i class="fas fa-ruler text-secondary me-2"></i>
+                            <div>
+                                <div class="small text-muted">Kích cỡ</div>
+                                <div class="fw-bold">@Model.Size</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-images me-2"></i>Thư viện ảnh</h6>
+                <span class="badge bg-light text-secondary border">@Model.ProductImages?.Count() ảnh</span>
+            </div>
+            <div class="card-body">
+                @if (Model.ProductImages != null && Model.ProductImages.Any())
+                {
+                    <div class="row row-cols-2 row-cols-md-3 g-3">
+                        @foreach (var img in Model.ProductImages)
+                        {
+                            <div class="col">
+                                <div class="position-relative">
+                                    <img src="@Url.Content(img.ImageUrl)" class="img-fluid rounded border shadow-sm w-100 object-fit-cover" style="height: 150px;" />
+                                    @if (img.IsCover)
+                                    {
+                                        <span class="badge bg-success position-absolute bottom-0 start-0 m-2">Ảnh bìa</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <div class="mb-3">
+                            <i class="fas fa-image fa-3x text-muted opacity-25"></i>
+                        </div>
+                        <p class="text-muted">Chưa có hình ảnh nào được tải lên.</p>
+                        <a asp-action="Edit" asp-route-id="@Model.VariantId" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-upload me-1"></i> Tải ảnh ngay
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

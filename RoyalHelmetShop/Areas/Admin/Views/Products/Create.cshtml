@@ -1,0 +1,123 @@
+﻿@model RoyalHelmetShop.Models.Product
+@{
+    ViewData["Title"] = "Tạo sản phẩm mới";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Thêm sản phẩm mới</h3>
+            <p class="text-secondary small mb-0">Nhập thông tin để tạo sản phẩm vào kho.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-box me-2"></i>Thông tin sản phẩm</h6>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="ProductName" class="form-label fw-bold text-navy">Tên sản phẩm <span class="text-danger">*</span></label>
+                        <input asp-for="ProductName" class="form-control form-control-lg" id="productName" placeholder="Ví dụ: Nón 3/4 Royal M20C..." required />
+                        <span asp-validation-for="ProductName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Slug" class="form-label fw-bold text-navy">Đường dẫn (Slug) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted small">/product/</span>
+                                <input asp-for="Slug" class="form-control" id="productSlug" placeholder="non-royal-m20c" required />
+                            </div>
+                            <div class="form-text text-end">
+                                <a href="#" id="generateSlugBtn" class="text-decoration-none text-primary small fw-bold">
+                                    <i class="fas fa-magic me-1"></i> Tạo tự động
+                                </a>
+                            </div>
+                            <span asp-validation-for="Slug" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-bold text-navy">Danh mục <span class="text-danger">*</span></label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId" required>
+                                <option value="">-- Chọn danh mục --</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-bold text-navy">Mô tả chi tiết</label>
+                        <textarea asp-for="Description" class="form-control" rows="5" placeholder="Nhập thông tin chi tiết về chất liệu, kiểu dáng, tính năng..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="Status" value="ACTIVE" />
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-light border px-4 fw-bold text-secondary">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                            <i class="fas fa-plus-circle me-2"></i> Tạo sản phẩm
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Logic tạo Slug tự động (giống trang Edit)
+            const btnGen = document.getElementById('generateSlugBtn');
+            const nameInput = document.getElementById('productName');
+            const slugInput = document.getElementById('productSlug');
+
+            // 1. Khi bấm nút "Tạo tự động"
+            if (btnGen) {
+                btnGen.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    updateSlug();
+                });
+            }
+
+            // 2. Khi rời khỏi ô Tên (Blur) - Tự động điền nếu Slug đang trống
+            if (nameInput) {
+                nameInput.addEventListener('blur', function() {
+                    if (slugInput.value.trim() === '') {
+                        updateSlug();
+                    }
+                });
+            }
+
+            function updateSlug() {
+                const name = nameInput.value;
+                if (name) {
+                    const slug = name.toLowerCase()
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                        .replace(/[đĐ]/g, "d")
+                        .replace(/[^a-z0-9\s-]/g, '')
+                        .trim()
+                        .replace(/\s+/g, '-');
+                    slugInput.value = slug;
+                }
+            }
+        });
+    </script>
+}

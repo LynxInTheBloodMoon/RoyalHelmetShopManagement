@@ -1,0 +1,91 @@
+﻿@model List<RoyalHelmetShop.Models.ProductVariant>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Báo cáo Tồn kho</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            padding: 20px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .low-stock {
+            color: red;
+            font-weight: bold;
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="no-print mb-3">
+            <button onclick="window.print()" class="btn btn-primary">In Báo cáo</button>
+        </div>
+
+        <div class="header">
+            <h2>ROYAL HELMET SHOP</h2>
+            <h4>BÁO CÁO TỒN KHO SẢN PHẨM</h4>
+            <p>Ngày xuất: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+
+        <table class="table table-bordered table-sm">
+            <thead>
+                <tr class="table-light">
+                    <th>STT</th>
+                    <th>Mã SKU</th>
+                    <th>Tên Sản phẩm</th>
+                    <th>Màu / Size</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-center">Số lượng tồn</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>@item.Sku</td>
+                        <td>@item.Product?.ProductName</td>
+                        <td>@item.Color / @item.Size</td>
+                        <td class="text-end">@item.Price.ToString("N0")</td>
+                        <td class="text-center @(item.StockQuantity < 10 ? "low-stock" : "")">
+                            @item.StockQuantity
+                            @if (item.StockQuantity < 10)
+                            {
+                                <small>(Sắp hết)</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-6"></div>
+            <div class="col-6 text-center">
+                <p>Người lập báo cáo</p>
+                <br><br>
+                <p>Admin</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

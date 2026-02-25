@@ -1,0 +1,98 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.Banner>
+
+@{
+    ViewData["Title"] = "Quản lý Banner";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-navy mb-1">Quản lý Banner</h3>
+        <p class="text-secondary small mb-0">Thiết lập hình ảnh quảng cáo trên trang chủ.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Create" class="btn btn-primary shadow-sm fw-bold">
+            <i class="fas fa-plus me-2"></i> Thêm banner mới
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-images me-2"></i>Danh sách hiển thị</h6>
+        <span class="badge bg-light text-secondary border">Tổng: @Model.Count()</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 border-0 text-uppercase small fw-bold">Hình ảnh</th>
+                        <th class="border-0 text-uppercase small fw-bold">Liên kết (URL)</th>
+                        <th class="border-0 text-uppercase small fw-bold text-center">Thứ tự</th>
+                        <th class="border-0 text-end pe-4 text-uppercase small fw-bold">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4" style="width: 200px;">
+                                <div class="bg-light rounded border p-1 d-inline-block">
+                                    <img src="@Url.Content(item.ImageUrl)" alt="Banner" class="img-fluid rounded"
+                                         style="height: 60px; width: 120px; object-fit: cover;">
+                                </div>
+                            </td>
+
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.LinkUrl))
+                                {
+                                    <a href="@item.LinkUrl" target="_blank" class="text-primary text-decoration-none text-truncate d-inline-block fw-medium" style="max-width: 350px;">
+                                        <i class="fas fa-external-link-alt me-1 small"></i> @item.LinkUrl
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small fst-italic">Không có liên kết</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge bg-secondary-soft text-dark rounded-pill px-3 border">
+                                    #@item.SortOrder
+                                </span>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@item.BannerId" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.BannerId" class="btn btn-sm btn-outline-info" title="Chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.BannerId" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                       onclick="return confirm('Bạn có chắc muốn xóa banner này?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="far fa-images fa-3x text-muted opacity-25"></i>
+        </div>
+        <h5 class="text-muted">Chưa có banner nào</h5>
+        <a asp-action="Create" class="btn btn-sm btn-primary mt-2">Thêm banner ngay</a>
+    </div>
+}

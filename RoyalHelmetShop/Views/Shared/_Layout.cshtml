@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RoyalHelmetShop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RoyalHelmetShop.styles.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <!-- NAVY BLUE HEADER -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm fixed-top"
+             style="background: linear-gradient(135deg, #000033 0%, #000055 100%) !important;">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-crown" style="font-size: 1.5rem; color: #eab308 !important;"></i>
+                    <span style="color: #ffffff !important;">e-RoyalHelmet</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-area="" asp-controller="Home" asp-action="Index" style="color: #ffffff !important;">
+                                <i class="fas fa-home me-1"></i> Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-area="" asp-controller="Product" asp-action="Index" style="color: #ffffff !important;">
+                                <i class="fas fa-helmet-safety me-1"></i> Sản phẩm
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-area="" asp-controller="Home" asp-action="Privacy" style="color: #ffffff !important;">
+                                <i class="fas fa-shield-alt me-1"></i> Về chúng tôi
+                            </a>
+                        </li>
+                    </ul>
+                    <form asp-area="" asp-controller="Product" asp-action="Search" method="get" class="d-flex mx-auto" style="width: 300px;">
+                        <input class="form-control me-2" type="search" name="query" placeholder="Tìm kiếm sản phẩm..." aria-label="Search" style="background-color: rgba(255,255,255,0.15) !important; border: 2px solid rgba(234, 179, 8, 0.3) !important; color: #ffffff !important;">
+                        <button class="btn btn-outline-warning" type="submit" style="border-color: #eab308 !important; color: #eab308 !important; background-color: transparent !important;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                    <div class="d-flex align-items-center gap-3 ms-auto">
+                        <partial name="_LoginPartial" />
+                        <a asp-area="" asp-controller="Cart" asp-action="Index" class="btn btn-outline-warning btn-sm position-relative" style="border-color: #eab308 !important; color: #eab308 !important; background-color: transparent !important;">
+                            <i class="fas fa-shopping-cart"></i>
+                            <vc:cart-widget />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="flex-fill pt-5">
+        <div class="container py-4">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <input type="hidden" id="tempDataSuccess" value="@TempData["SuccessMessage"]" />
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <input type="hidden" id="tempDataError" value="@TempData["ErrorMessage"]" />
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+    <!-- NAVY BLUE FOOTER WITH GOLD ACCENTS -->
+    <footer class="bg-dark text-white py-5 mt-auto"
+            style="background: linear-gradient(180deg, #000033 0%, #000011 100%) !important;">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4">
+                    <h5 class="fw-bold" style="color: #eab308 !important;"><i class="fas fa-crown"></i> RoyalHelmet E-commerce</h5>
+                    <p class="small" style="color: #cbd5e1 !important;">
+                        Đơn vị phân phối mũ bảo hiểm uy tín với hơn 10 năm kinh nghiệm.
+                        Sản phẩm chính hãng - Giá tốt nhất - Bảo hành toàn quốc.
+                    </p>
+                </div>
+                <div class="col-lg-4">
+                    <h6 style="color: #eab308 !important;">Liên hệ</h6>
+                    <ul class="list-unstyled small" style="color: #cbd5e1 !important;">
+                        <li><i class="fas fa-map-marker-alt me-2" style="color: #eab308;"></i> 147 Đồng Đen, Phường Tân Bình, Thành phố Hồ Chí Minh</li>
+                        <li><i class="fas fa-phone me-2" style="color: #eab308;"></i> 0903 89 14 99</li>
+                        <li><i class="fas fa-envelope me-2" style="color: #eab308;"></i> info@royalhelmet.com.vn</li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 style="color: #eab308 !important;">Theo dõi chúng tôi tại:</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-light btn-sm" style="border-color: #eab308 !important; color: #eab308 !important; background-color: transparent !important; transition: all 0.3s ease;">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-sm" style="border-color: #eab308 !important; color: #eab308 !important; background-color: transparent !important; transition: all 0.3s ease;">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-sm" style="border-color: #eab308 !important; color: #eab308 !important; background-color: transparent !important; transition: all 0.3s ease;">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                    <p class="small mt-3" style="color: #94a3b8 !important;">&copy; @DateTime.Now.Year - Tran Nguyen Ba Hoang. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="chat-bubble" id="chat-bubble"> <i class="fas fa-robot fa-2x"></i> </div>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <strong>Trợ lý ảo Gwen</strong>
+            <button id="close-chat" class="btn-close btn-close-white"></button>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-message bot">Xin chào! Tôi là Gwen - Trợ lý ảo của e-RoyalHelmet! Tôi có thể giúp gì cho bạn về các sản phẩm của Royal Helmet?</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" class="form-control" placeholder="Nhập câu hỏi...">
+            <button class="btn btn-primary" id="chat-send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    /* Hover effects cho navbar links */
+    .navbar-nav .nav-link:hover {
+        background-color: rgba(234, 179, 8, 0.15) !important;
+        border-radius: 8px;
+    }
+
+    /* Hover effects cho footer buttons */
+    footer .btn-outline-light:hover {
+        background-color: #eab308 !important;
+        border-color: #eab308 !important;
+        color: #000033 !important;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+    }
+
+    /* Search input placeholder color */
+    .navbar input::placeholder {
+        color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* Search input focus */
+    .navbar input:focus {
+        background-color: rgba(255, 255, 255, 0.25) !important;
+        border-color: #eab308 !important;
+        box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2) !important;
+    }
+
+    /* Button hover in header */
+    .navbar .btn-outline-warning:hover {
+        background-color: #eab308 !important;
+        color: #000033 !important;
+        transform: translateY(-2px);
+    }
+</style>

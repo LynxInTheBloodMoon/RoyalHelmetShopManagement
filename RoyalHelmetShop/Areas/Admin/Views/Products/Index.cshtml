@@ -1,0 +1,147 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.Product>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+}
+
+@if (TempData["AlertMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-check-circle me-2"></i> @TempData["AlertMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-navy mb-1">Danh sách sản phẩm</h3>
+        <p class="text-secondary small mb-0">Quản lý kho hàng, giá cả và trạng thái hiển thị.</p>
+    </div>
+    <div class="col-md-6">
+        <div class="d-flex justify-content-md-end gap-2 mt-3 mt-md-0">
+            <form asp-action="Index" method="get" class="d-flex">
+                <div class="input-group shadow-sm">
+                    <input type="text" name="searchString" class="form-control border-end-0"
+                           placeholder="Tìm tên sản phẩm..."
+                           value="@ViewData["CurrentFilter"]">
+                    <button class="btn btn-white border border-start-0 text-muted" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <a asp-action="Create" class="btn btn-primary shadow-sm fw-bold d-flex align-items-center">
+                <i class="fas fa-plus me-2"></i> Thêm mới
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-boxes me-2"></i>Kho sản phẩm</h6>
+        <span class="badge bg-light text-secondary border">Tổng: @Model.Count() sản phẩm</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 border-0 text-uppercase small fw-bold">Tên sản phẩm</th>
+                        <th class="border-0 text-uppercase small fw-bold">Danh mục</th>
+                        <th class="border-0 text-uppercase small fw-bold">Ngày tạo</th>
+                        <th class="border-0 text-uppercase small fw-bold">Trạng thái</th>
+                        <th class="border-0 text-end pe-4 text-uppercase small fw-bold">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded p-2 me-3 border d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-cube text-secondary fa-lg"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-navy">@Html.DisplayFor(modelItem => item.ProductName)</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 200px;" title="@item.Description">
+                                            @item.Description
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                @if (item.Category != null)
+                                {
+                                    <span class="badge bg-info-soft text-info rounded-pill px-3">
+                                        @item.Category.CategoryName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small fst-italic">Chưa phân loại</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="text-secondary small">
+                                    <i class="far fa-clock me-1"></i> @item.CreatedAt.ToString("dd/MM/yyyy")
+                                </div>
+                            </td>
+
+                            <td>
+                                <form asp-action="UpdateStatus" asp-route-id="@item.ProductId" method="post">
+                                    @Html.AntiForgeryToken()
+                                    @{
+                                        var statusClass = item.Status == "ACTIVE" ? "text-success" : "text-danger";
+                                    }
+                                    <select name="status"
+                                            class="table-status-select @statusClass fw-bold border-0 bg-transparent py-0"
+                                            onchange="if(confirm('Bạn có chắc muốn thay đổi trạng thái?')) this.form.submit(); else this.value='@item.Status';">
+                                        <option value="ACTIVE" selected="@(item.Status == "ACTIVE")" class="text-success fw-bold">● Đang bán</option>
+                                        <option value="INACTIVE" selected="@(item.Status == "INACTIVE")" class="text-danger fw-bold">● Ngừng bán</option>
+                                    </select>
+                                </form>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-info" title="Chi tiết">
+                                        <i class="fas fa-info-circle"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                       onclick="return confirm('CẢNH BÁO: Xóa sản phẩm sẽ xóa luôn các biến thể liên quan. Bạn chắc chắn chứ?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="fas fa-box-open fa-3x text-muted opacity-25"></i>
+        </div>
+        <h5 class="text-muted">Không tìm thấy sản phẩm nào</h5>
+        @if (ViewData["CurrentFilter"] != null)
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary mt-2">Xóa bộ lọc</a>
+        }
+        else
+        {
+            <a asp-action="Create" class="btn btn-sm btn-primary mt-2">Tạo sản phẩm ngay</a>
+        }
+    </div>
+}

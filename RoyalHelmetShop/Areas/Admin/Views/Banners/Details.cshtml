@@ -1,0 +1,104 @@
+﻿@model RoyalHelmetShop.Models.Banner
+
+@{
+    ViewData["Title"] = "Chi tiết Banner";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Chi tiết Banner</h3>
+            <p class="text-secondary small mb-0">Xem trước hiển thị và thông tin cấu hình.</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.BannerId" class="btn btn-primary fw-bold shadow-sm">
+            <i class="fas fa-edit me-2"></i> Chỉnh sửa
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.BannerId" class="btn btn-outline-danger shadow-sm"
+           onclick="return confirm('Bạn có chắc muốn xóa banner này?');">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-desktop me-2"></i>Hiển thị trên Desktop (PC)</h6>
+            </div>
+            <div class="card-body text-center bg-light">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Url.Content(Model.ImageUrl)" class="img-fluid rounded shadow-sm border" style="width: 100%; object-fit: contain;" alt="Banner Desktop" />
+                }
+                else
+                {
+                    <p class="text-muted fst-italic py-4">Chưa có hình ảnh Desktop.</p>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrlMobile))
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-navy"><i class="fas fa-mobile-alt me-2"></i>Hiển thị trên Mobile</h6>
+                </div>
+                <div class="card-body text-center bg-light">
+                    <img src="@Url.Content(Model.ImageUrlMobile)" class="img-fluid rounded shadow-sm border" style="max-width: 400px;" alt="Banner Mobile" />
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-info-circle me-2"></i>Thông tin kỹ thuật</h6>
+            </div>
+            <div class="card-body">
+
+                <div class="mb-4">
+                    <label class="small text-muted fw-bold text-uppercase">Thứ tự sắp xếp</label>
+                    <div class="mt-1">
+                        <span class="badge bg-secondary rounded-pill fs-6 px-3">#@Model.SortOrder</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="small text-muted fw-bold text-uppercase">Liên kết đích (LinkUrl)</label>
+                    <div class="mt-1">
+                        @if (!string.IsNullOrEmpty(Model.LinkUrl))
+                        {
+                            <a href="@Model.LinkUrl" target="_blank" class="d-flex align-items-center text-primary text-decoration-none p-2 bg-light rounded border">
+                                <i class="fas fa-external-link-alt me-2"></i>
+                                <span class="text-truncate">@Model.LinkUrl</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Không có liên kết</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="small text-muted fw-bold text-uppercase">Đường dẫn file ảnh</label>
+                    <div class="mt-1 bg-light p-2 rounded border small text-break font-monospace text-muted">
+                        @Model.ImageUrl
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-footer bg-white border-top text-center py-3">
+                <small class="text-muted">ID Banner: @Model.BannerId</small>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,120 @@
+﻿@model RoyalHelmetShop.Models.Review
+
+@{
+    ViewData["Title"] = "Chi tiết Đánh giá";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <h3 class="fw-bold text-navy mb-0">Chi tiết đánh giá #@Model.ReviewID</h3>
+    </div>
+
+    <div class="d-flex gap-2">
+        <form asp-action="ToggleStatus" asp-route-id="@Model.ReviewID" method="post">
+            @if (Model.Status == "VISIBLE")
+            {
+                <button type="submit" class="btn btn-warning fw-bold shadow-sm text-dark">
+                    <i class="fas fa-eye-slash me-2"></i> Ẩn đánh giá
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-success fw-bold shadow-sm">
+                    <i class="fas fa-check me-2"></i> Duyệt hiển thị
+                </button>
+            }
+        </form>
+
+        <form asp-action="Delete" asp-route-id="@Model.ReviewID" method="post" onsubmit="return confirm('Xóa vĩnh viễn?');">
+            <button type="submit" class="btn btn-outline-danger shadow-sm">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="text-warning fs-4 me-3">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Model.Rating)
+                            {
+                                <i class="fas fa-star"></i>
+                            }
+                            else
+                            {
+
+                                <i class="far fa-star text-muted opacity-25"></i>
+                            }
+                        }
+                    </div>
+                    <span class="fw-bold fs-5">@Model.Rating.0 / 5.0</span>
+                </div>
+
+                <h6 class="text-muted text-uppercase small fw-bold mb-2">Nội dung nhận xét:</h6>
+                <div class="bg-light p-3 rounded border text-dark mb-4" style="font-size: 1.1rem; line-height: 1.6;">
+                    @Model.Comment
+                </div>
+
+                @if (Model.ReviewImages != null && Model.ReviewImages.Any())
+                {
+                    <h6 class="text-muted text-uppercase small fw-bold mb-2">Hình ảnh đính kèm:</h6>
+                    <div class="d-flex flex-wrap gap-3">
+                        @foreach (var img in Model.ReviewImages)
+                        {
+                            <a href="@img.ImageURL" target="_blank">
+                                <img src="@img.ImageURL" class="rounded border shadow-sm" style="height: 150px; object-fit: cover;" />
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic small">Khách hàng không tải lên hình ảnh.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy">Thông tin sản phẩm</h6>
+            </div>
+            <div class="card-body">
+                <p class="fw-bold mb-1">@Model.Product?.ProductName</p>
+                <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" class="small text-decoration-none">
+                    Xem sản phẩm gốc <i class="fas fa-external-link-alt ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy">Người đánh giá</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-light rounded-circle p-3 me-3">
+                        <i class="fas fa-user fa-lg text-secondary"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">@(Model.User?.UserName ?? "Unknown")</div>
+                        <div class="small text-muted">ID: @Model.UserID</div>
+                    </div>
+                </div>
+                <div class="small text-muted">
+                    <i class="far fa-clock me-1"></i> Thời gian: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

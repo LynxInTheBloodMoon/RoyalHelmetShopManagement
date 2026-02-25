@@ -1,0 +1,147 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-navy mb-1">Danh sách Đơn hàng</h3>
+        <p class="text-secondary small mb-0">Quản lý và theo dõi trạng thái các đơn hàng.</p>
+    </div>
+    <div class="col-md-6">
+        <form asp-action="Index" method="get" class="d-flex justify-content-md-end mt-3 mt-md-0">
+            <div class="input-group shadow-sm" style="max-width: 350px;">
+                <span class="input-group-text bg-white border-end-0 text-muted ps-3">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" name="searchEmail" class="form-control border-start-0 ps-0"
+                       placeholder="Nhập email khách hàng..."
+                       value="@ViewData["CurrentFilter"]" aria-label="Search">
+                <button class="btn btn-primary px-4 fw-bold" type="submit">Tìm</button>
+
+                @if (ViewData["CurrentFilter"] != null)
+                {
+                    <a asp-action="Index" class="btn btn-light border text-danger" title="Xóa lọc">
+                        <i class="fas fa-times"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-list me-2"></i>Kết quả hiển thị</h6>
+        @if (ViewData["CurrentFilter"] != null)
+        {
+            <span class="badge bg-warning text-dark">Đang lọc: @ViewData["CurrentFilter"]</span>
+        }
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 text-uppercase small fw-bold border-0">Mã đơn</th>
+                        <th class="text-uppercase small fw-bold border-0">Khách hàng</th>
+                        <th class="text-uppercase small fw-bold border-0">Ngày đặt</th>
+                        <th class="text-uppercase small fw-bold border-0">Tổng tiền</th>
+                        <th class="text-uppercase small fw-bold border-0 text-center">Trạng thái</th>
+                        <th class="text-uppercase small fw-bold border-0 text-end pe-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-bold text-navy text-truncate-id" title="@item.OrderCode">
+                                    @Html.DisplayFor(modelItem => item.OrderCode)
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary-soft rounded-circle p-2 me-2 d-none d-md-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                        <i class="fas fa-user text-primary small"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.ReceiverName</div>
+                                        <div class="small text-muted">@item.ReceiverEmail</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="text-secondary">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    @item.OrderDate.ToString("dd/MM/yyyy")
+                                </div>
+                                <div class="small text-muted ps-4">
+                                    @item.OrderDate.ToString("HH:mm")
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="fw-bold text-warning">
+                                    @item.TotalAmount.ToString("N0") ₫
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                @{
+                                    var badgeClass = item.OrderStatus switch
+                                    {
+                                        "Pending" => "bg-warning text-dark",
+                                        "Processing" => "bg-info text-white",
+                                        "Shipped" => "bg-primary text-white",
+                                        "Completed" => "bg-success text-white",
+                                        "Cancelled" => "bg-danger text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+                                    var statusLabel = item.OrderStatus switch
+                                    {
+                                        "Pending" => "Chờ xử lý",
+                                        "Processing" => "Đang xử lý",
+                                        "Shipped" => "Đang giao",
+                                        "Completed" => "Hoàn thành",
+                                        "Cancelled" => "Đã hủy",
+                                        _ => item.OrderStatus
+                                    };
+                                }
+                                <span class="badge @badgeClass rounded-pill px-3 py-2">
+                                    @statusLabel
+                                </span>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <a asp-action="Details" asp-route-id="@item.OrderId"
+                                   class="btn btn-sm btn-outline-primary shadow-sm"
+                                   title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="fas fa-search fa-3x text-muted opacity-25"></i>
+        </div>
+        <h5 class="text-muted">Không tìm thấy đơn hàng nào</h5>
+        @if (ViewData["CurrentFilter"] != null)
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary mt-2">Quay lại danh sách</a>
+        }
+    </div>
+}

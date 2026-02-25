@@ -1,0 +1,35 @@
+﻿@{
+	if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
+	{
+		Layout = parentLayout.ToString();
+	}
+	else
+	{
+		Layout = "/Views/Shared/_Layout.cshtml";
+	}
+}
+
+<div class="container mt-5 mb-5">
+	<div class="row mb-5 text-center">
+		<div class="col-12">
+			<h2 class="section-title" style="color: #000033;">QUẢN LÝ TÀI KHOẢN</h2>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-12">
+			<div class="card shadow-lg border-0 overflow-hidden manage-account-layout">
+				<div class="card-header p-0" style="background: linear-gradient(135deg, #000033, #000055); border-bottom: none;">
+					<partial name="_ManageNav" />
+				</div>
+				<div class="card-body p-4 p-md-5">
+					@RenderBody()
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	@await RenderSectionAsync("Scripts", required: false)
+}

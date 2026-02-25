@@ -1,0 +1,193 @@
+﻿@model List<RoyalHelmetShop.Models.Product>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var categories = ViewBag.Categories as List<RoyalHelmetShop.Models.Category>;
+    var currentCategory = ViewData["CurrentCategory"]?.ToString() ?? "Tất cả sản phẩm";
+}
+
+<div class="container mt-5">
+
+    @* === HEADER SECTION === *@
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <h1 class="section-title">@currentCategory</h1>
+            <p class="text-secondary mt-2">Khám phá bộ sưu tập mũ bảo hiểm cao cấp</p>
+        </div>
+    </div>
+
+    @* === CATEGORY FILTER - HORIZONTAL CHIPS === *@
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex flex-wrap gap-2 justify-content-center align-items-center">
+                <span class="text-muted fw-semibold me-2">
+                    <i class="fas fa-filter me-1"></i> Lọc theo danh mục:
+                </span>
+
+                @* Chip "Tất cả" *@
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="btn @(currentCategory == "Tất cả sản phẩm" ? "btn-primary" : "btn-outline-light") btn-sm px-3 py-2"
+                   style="border-radius: 20px; font-weight: 600;">
+                    <i class="fas fa-th-large me-1"></i> Tất cả
+                </a>
+
+                @* Các chip danh mục *@
+                @if (categories != null && categories.Any())
+                {
+                    @foreach (var cat in categories)
+                    {
+                        var isActive = currentCategory == cat.CategoryName;
+                        <a asp-controller="Product"
+                           asp-action="Category"
+                           asp-route-slug="@cat.Slug"
+                           class="btn @(isActive ? "btn-primary" : "btn-outline-light") btn-sm px-3 py-2"
+                           style="border-radius: 20px; font-weight: 600;">
+                            @cat.CategoryName
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @* === PRODUCTS GRID === *@
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var product in Model)
+            {
+                var firstVariant = product.ProductVariants.FirstOrDefault();
+                string imageUrl = "/images/placeholder.jpg";
+                decimal price = 0;
+                decimal? listPrice = null;
+
+                if (firstVariant != null)
+                {
+                    var coverImage = firstVariant.ProductImages.FirstOrDefault(img => img.IsCover);
+                    if (coverImage != null) { imageUrl = coverImage.ImageUrl; }
+                    else if (firstVariant.ProductImages.Any()) { imageUrl = firstVariant.ProductImages.First().ImageUrl; }
+                    price = firstVariant.Price;
+                    listPrice = firstVariant.ListPrice;
+                }
+
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                    <div class="card product-card h-100">
+
+                        @* Discount Tag *@
+                        @if (listPrice.HasValue && listPrice.Value > 0 && listPrice > price)
+                        {
+                            var discountPercent = (int)Math.Round(((listPrice.Value - price) / listPrice.Value) * 100);
+                            <div class="discount-tag">-@discountPercent%</div>
+                        }
+
+                        @* Product Image *@
+                        <a asp-controller="Product" asp-action="Details" asp-route-slug="@product.Slug">
+                            <img src="@Url.Content(imageUrl)"
+                                 class="card-img-top"
+                                 alt="@product.ProductName">
+                        </a>
+
+                        @* Card Body *@
+                        <div class="card-body text-center">
+                            <h5 class="card-title mb-1">@product.ProductName</h5>
+
+                            <div class="mb-2">
+                                @{
+                                    if (product.Reviews != null && product.Reviews.Any())
+                                    {
+                                        var avg = product.Reviews.Average(r => r.Rating);
+                                        <div class="small text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= avg)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else if (i - 0.5 <= avg)
+                                                {
+
+                                                    <i class="fas fa-star-half-alt"></i>
+                                                }
+                                                else
+                                                {
+
+                                                    <i class="far fa-star text-muted opacity-25"></i>
+                                                }
+                                            }
+                                            <span class="text-muted ms-1" style="font-size: 0.75rem;">(@product.Reviews.Count)</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="small text-muted" style="font-size: 0.75rem; opacity: 0.7;">
+                                            <i class="far fa-star"></i> Chưa có đánh giá
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            @* Price *@
+                            <p class="price mb-3">
+                                <span class="fw-bold">@price.ToString("N0") VNĐ</span>
+                                @if (listPrice.HasValue && listPrice > price)
+                                {
+                                    <span class="list-price-card">@listPrice.Value.ToString("N0") VNĐ</span>
+                                }
+                            </p>
+
+                            @* Action Button *@
+                            <a asp-controller="Product"
+                               asp-action="Details"
+                               asp-route-slug="@product.Slug"
+                               class="btn btn-primary w-100">
+                                <i class="fas fa-eye me-2"></i>Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            @* Empty State *@
+            <div class="col-12">
+                <div class="alert alert-info text-center py-5" style="border-radius: var(--radius-lg);">
+                    <i class="fas fa-box-open fa-3x mb-3 text-muted"></i>
+                    <h4>Không tìm thấy sản phẩm nào</h4>
+                    <p class="text-muted mb-0">Vui lòng thử chọn danh mục khác hoặc quay lại trang chủ</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">
+                        <i class="fas fa-home me-2"></i>Về trang chủ
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* === PRODUCT COUNT INFO === *@
+    @if (Model != null && Model.Any())
+    {
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <p class="text-muted">
+                    Hiển thị <strong>@Model.Count</strong> sản phẩm
+                </p>
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        // Smooth scroll to products after category change
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('scrollToProducts')) {
+                document.querySelector('.row').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    </script>
+}

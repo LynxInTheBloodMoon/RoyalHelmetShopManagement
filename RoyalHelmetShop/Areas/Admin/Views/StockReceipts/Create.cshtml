@@ -1,0 +1,111 @@
+﻿@model RoyalHelmetShop.Areas.Admin.Models.StockReceiptViewModel
+@{
+    ViewData["Title"] = "Tạo Phiếu Nhập Kho";
+    // Lấy dữ liệu Variant từ Controller và chuyển thành JSON để dùng trong JS
+    var variantsJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.VariantList);
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0"><i class="fas fa-boxes me-2"></i>Tạo Phiếu Nhập Kho Mới</h4>
+    </div>
+    <div class="card-body">
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <form asp-action="Create" method="post" id="receiptForm">
+            <div class="mb-4">
+                <label class="form-label fw-bold">Ghi chú nhập hàng:</label>
+                <textarea asp-for="Note" class="form-control" rows="2" placeholder="Ví dụ: Nhập hàng đợt 1 tháng 10..."></textarea>
+            </div>
+
+            <h5 class="fw-bold mb-3 text-secondary">Chi tiết sản phẩm nhập</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped" id="itemsTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 50%">Sản phẩm (Biến thể)</th>
+                            <th style="width: 20%">Số lượng nhập</th>
+                            <th style="width: 25%">Giá xuất xưởng (VNĐ)</th>
+                            <th style="width: 5%">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <button type="button" class="btn btn-success" onclick="addItemRow()">
+                    <i class="fas fa-plus me-1"></i> Thêm dòng sản phẩm
+                </button>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save me-1"></i> LƯU PHIẾU NHẬP
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+</div>
+
+@section Scripts {
+    <script>
+        // Dữ liệu biến thể từ Server
+        var variants = @Html.Raw(variantsJson);
+        var itemIndex = 0;
+
+        // Hàm tạo Options cho thẻ Select
+        function getVariantOptions() {
+            let options = '<option value="">-- Chọn sản phẩm --</option>';
+            variants.forEach(v => {
+                options += `<option value="${v.VariantId}">${v.DisplayText}</option>`;
+            });
+            return options;
+        }
+
+        // Hàm thêm dòng mới
+        function addItemRow() {
+            var tableBody = document.querySelector('#itemsTable tbody');
+            var row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>
+                    <select name="Items[${itemIndex}].VariantId" class="form-select" required>
+                        ${getVariantOptions()}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="Items[${itemIndex}].Quantity" class="form-control text-center" min="1" value="1" required />
+                </td>
+                <td>
+                    <input type="number" name="Items[${itemIndex}].ImportPrice" class="form-control text-end" min="0" value="0" />
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+            itemIndex++;
+        }
+
+        // Hàm xóa dòng
+        window.removeRow = function(btn) {
+            var row = btn.closest('tr');
+            row.remove();
+        }
+
+        // Tự động thêm 1 dòng khi tải trang
+        document.addEventListener("DOMContentLoaded", function() {
+            addItemRow();
+        });
+    </script>
+}

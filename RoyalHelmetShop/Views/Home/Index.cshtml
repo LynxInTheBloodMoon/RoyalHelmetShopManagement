@@ -1,0 +1,218 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+    var banners = ViewBag.Banners as List<RoyalHelmetShop.Models.Banner>;
+    var newProducts = ViewBag.NewProducts as List<RoyalHelmetShop.Models.Product>;
+    var bestSellerProducts = ViewBag.BestSellerProducts as List<RoyalHelmetShop.Models.Product>;
+}
+
+@if (banners != null && banners.Count > 0)
+{
+    <div id="carouselExampleIndicators" class="carousel slide mb-5 shadow-lg premium-carousel" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            @for (int i = 0; i < banners.Count; i++)
+            {
+                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Slide @(i + 1)"></button>
+            }
+        </div>
+        <div class="carousel-inner rounded-4 overflow-hidden">
+            @for (int i = 0; i < banners.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")"><a href="@banners[i].LinkUrl"><img src="@Url.Content(banners[i].ImageUrl)" class="d-block w-100 banner-img" alt="Banner Image"></a></div>
+            }
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+    </div>
+}
+
+<div class="container mt-5">
+    <div class="row mb-4 text-center">
+        <h2 class="section-title">SẢN PHẨM MỚI NHẤT</h2>
+        <p class="text-secondary mt-2">Khám phá những sản phẩm mới nhất đến từ Royal Helmet</p>
+    </div>
+
+    <div class="scroller-container" data-speed="slow">
+        <div class="scroller-inner">
+            @if (newProducts != null && newProducts.Count > 0)
+            {
+                @foreach (var product in newProducts)
+                {
+                    var firstVariant = product.ProductVariants.FirstOrDefault();
+                    string imageUrl = "/images/placeholder.jpg";
+                    decimal price = 0;
+                    decimal? listPrice = null;
+                    if (firstVariant != null)
+                    {
+                        var coverImage = firstVariant.ProductImages.FirstOrDefault(img => img.IsCover);
+                        if (coverImage != null) { imageUrl = coverImage.ImageUrl; }
+                        else if (firstVariant.ProductImages.Any()) { imageUrl = firstVariant.ProductImages.First().ImageUrl; }
+                        price = firstVariant.Price;
+                        listPrice = firstVariant.ListPrice;
+                    }
+
+                    <div class="card product-card h-100 scroller-card">
+
+                        @if (listPrice.HasValue && listPrice.Value > 0 && listPrice > price)
+                        {
+                            var discountPercent = (int)Math.Round(((listPrice.Value - price) / listPrice.Value) * 100);
+                            <div class="discount-tag">-@discountPercent%</div>
+                        }
+
+                        <a asp-controller="Product" asp-action="Details" asp-route-slug="@product.Slug">
+                            <img src="@Url.Content(imageUrl)" class="card-img-top" alt="@product.ProductName">
+                        </a>
+                        <div class="card-body text-center">
+                            <h5 class="card-title mb-1">@product.ProductName</h5>
+
+                            <div class="mb-2">
+                                @{
+                                    if (product.Reviews != null && product.Reviews.Any())
+                                    {
+                                        var avg = product.Reviews.Average(r => r.Rating);
+                                        <div class="small text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= avg)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else if (i - 0.5 <= avg)
+                                                {
+
+                                                    <i class="fas fa-star-half-alt"></i>
+                                                }
+                                                else
+                                                {
+
+                                                    <i class="far fa-star text-muted opacity-25"></i>
+                                                }
+                                            }
+                                            <span class="text-muted ms-1" style="font-size: 0.75rem;">(@product.Reviews.Count)</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="small text-muted" style="font-size: 0.75rem; opacity: 0.7;">
+                                            <i class="far fa-star"></i> Chưa có đánh giá
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            <p class="price mb-3">
+                                <span class="fw-bold">@price.ToString("N0") VNĐ</span>
+                                @if (listPrice.HasValue && listPrice > price)
+                                {
+                                    <span class="list-price-card">@listPrice.Value.ToString("N0") VNĐ</span>
+                                }
+                            </p>
+                            <a asp-controller="Product" asp-action="Details" asp-route-slug="@product.Slug" class="btn btn-primary w-100">Xem chi tiết</a>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (bestSellerProducts != null && bestSellerProducts.Count > 0)
+{
+    <div class="container mt-5 pt-5 border-top">
+        <div class="row mb-4 text-center">
+            <h2 class="section-title">SẢN PHẨM BÁN CHẠY NHẤT</h2>
+            <p class="text-secondary mt-2">Được tin dùng bởi hàng ngàn khách hàng</p>
+        </div>
+
+        <div class="row">
+            @foreach (var product in bestSellerProducts)
+            {
+                var firstVariant = product.ProductVariants.FirstOrDefault();
+                string imageUrl = "/images/placeholder.jpg";
+                decimal price = 0;
+                decimal? listPrice = null;
+
+                if (firstVariant != null)
+                {
+                    var coverImage = firstVariant.ProductImages.FirstOrDefault(img => img.IsCover);
+                    if (coverImage != null) { imageUrl = coverImage.ImageUrl; }
+                    else if (firstVariant.ProductImages.Any()) { imageUrl = firstVariant.ProductImages.First().ImageUrl; }
+                    price = firstVariant.Price;
+                    listPrice = firstVariant.ListPrice;
+                }
+
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                    <div class="card product-card h-100">
+
+                        <div class="best-seller-tag">Bán chạy</div>
+
+                        @if (listPrice.HasValue && listPrice.Value > 0 && listPrice > price)
+                        {
+                            var discountPercent = (int)Math.Round(((listPrice.Value - price) / listPrice.Value) * 100);
+                            <div class="discount-tag">-@discountPercent%</div>
+                        }
+
+                        <a asp-controller="Product"
+                           asp-action="Details"
+                           asp-route-slug="@product.Slug">
+
+                            <img src="@Url.Content(imageUrl)"
+                                 class="card-img-top"
+                                 alt="@product.ProductName">
+                        </a>
+
+                        <div class="card-body text-center">
+                            <h5 class="card-title mb-1">@product.ProductName</h5>
+
+                            <div class="mb-2">
+                                @{
+                                    if (product.Reviews != null && product.Reviews.Any())
+                                    {
+                                        var avg = product.Reviews.Average(r => r.Rating);
+                                        <div class="small text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= avg)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else if (i - 0.5 <= avg)
+                                                {
+
+                                                    <i class="fas fa-star-half-alt"></i>
+                                                }
+                                                else
+                                                {
+
+                                                    <i class="far fa-star text-muted opacity-25"></i>
+                                                }
+                                            }
+                                            <span class="text-muted ms-1" style="font-size: 0.75rem;">(@product.Reviews.Count)</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="small text-muted" style="font-size: 0.75rem; opacity: 0.7;">
+                                            <i class="far fa-star"></i> Chưa có đánh giá
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            <p class="price mb-3">
+                                <span class="fw-bold">@price.ToString("N0") VNĐ</span>
+                                @if (listPrice.HasValue && listPrice > price)
+                                {
+                                    <span class="list-price-card">@listPrice.Value.ToString("N0") VNĐ</span>
+                                }
+                            </p>
+                            <a asp-controller="Product"
+                               asp-action="Details"
+                               asp-route-slug="@product.Slug"
+                               class="btn btn-primary w-100">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

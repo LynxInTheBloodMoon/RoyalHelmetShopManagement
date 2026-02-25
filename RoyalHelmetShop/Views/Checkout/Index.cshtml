@@ -1,0 +1,289 @@
+﻿@model RoyalHelmetShop.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h2 class="section-title" style="color: #000033;">TIẾN HÀNH THANH TOÁN</h2>
+        </div>
+    </div>
+
+    <form asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #000033, #000055); color: white; padding: 1.25rem;">
+                        <h4 class="mb-0 fw-bold" style="color: white;">
+                            <i class="fas fa-shipping-fast me-2" style="color: white;"></i>Thông tin giao hàng
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div class="mb-3">
+                            <label asp-for="ReceiverName" class="form-label fw-bold" style="color: var(--text-primary);">
+                                <i class="fas fa-user me-2" style="color: #000033;"></i>Tên người nhận
+                            </label>
+                            <input asp-for="ReceiverName"
+                                   class="form-control checkout-input"
+                                   style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); padding: 0.75rem;"
+                                   placeholder="Nhập tên người nhận" />
+                            <span asp-validation-for="ReceiverName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReceiverPhoneNumber" class="form-label fw-bold" style="color: var(--text-primary);">
+                                    <i class="fas fa-phone me-2" style="color: #000033;"></i>Số điện thoại
+                                </label>
+                                <input asp-for="ReceiverPhoneNumber"
+                                       class="form-control checkout-input"
+                                       style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); padding: 0.75rem;"
+                                       placeholder="Nhập số điện thoại" />
+                                <span asp-validation-for="ReceiverPhoneNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReceiverEmail" class="form-label fw-bold" style="color: var(--text-primary);">
+                                    <i class="fas fa-envelope me-2" style="color: #000033;"></i>Email
+                                </label>
+                                <input asp-for="ReceiverEmail"
+                                       class="form-control checkout-input"
+                                       style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); padding: 0.75rem;"
+                                       placeholder="Nhập email" />
+                                <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ShippingAddress" class="form-label fw-bold" style="color: var(--text-primary);">
+                                <i class="fas fa-map-marker-alt me-2" style="color: #000033;"></i>Địa chỉ giao hàng
+                            </label>
+                            <input asp-for="ShippingAddress"
+                                   class="form-control checkout-input"
+                                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP"
+                                   style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); padding: 0.75rem;" />
+                            <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-0">
+                            <label asp-for="Notes" class="form-label fw-bold" style="color: var(--text-primary);">
+                                <i class="fas fa-sticky-note me-2" style="color: #000033;"></i>Ghi chú (Tùy chọn)
+                            </label>
+                            <textarea asp-for="Notes"
+                                      class="form-control checkout-input"
+                                      rows="3"
+                                      placeholder="Thêm ghi chú cho đơn hàng (nếu có)"
+                                      style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); padding: 0.75rem;"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header" style="background: linear-gradient(135deg, #000033, #000055); color: white; padding: 1.25rem;">
+                        <h4 class="mb-0 fw-bold" style="color: white;">
+                            <i class="fas fa-credit-card me-2" style="color: white;"></i>Phương thức thanh toán
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div class="form-check mb-3 p-3 payment-option" style="background-color: var(--bg-main); border-radius: var(--radius-md); border: 2px solid var(--border); transition: all 0.3s ease;">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="paymentMethod"
+                                   id="paymentCOD"
+                                   value="COD"
+                                   checked
+                                   style="width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: #00c853;">
+                            <label class="form-check-label ms-2" for="paymentCOD" style="color: var(--text-primary); font-weight: 600; cursor: pointer;">
+                                <i class="fas fa-money-bill-wave me-2" style="color: #00c853;"></i>
+                                Thanh toán khi nhận hàng (COD)
+                                <small class="d-block mt-1" style="color: var(--text-secondary);">Thanh toán bằng tiền mặt khi nhận hàng</small>
+                            </label>
+                        </div>
+
+                        <div class="form-check p-3 payment-option" style="background-color: var(--bg-main); border-radius: var(--radius-md); border: 2px solid var(--border); transition: all 0.3s ease;">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="paymentMethod"
+                                   id="paymentStripe"
+                                   value="Stripe"
+                                   style="width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: #eab308;">
+                            <label class="form-check-label ms-2" for="paymentStripe" style="color: var(--text-primary); font-weight: 600; cursor: pointer;">
+                                <i class="fas fa-credit-card me-2" style="color: #eab308;"></i>
+                                Thanh toán bằng Thẻ (Visa, Mastercard, ...)
+                                <small class="d-block mt-1" style="color: var(--text-secondary);">Thanh toán trực tuyến an toàn qua Stripe</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body p-4">
+                        <button type="submit" class="btn btn-lg w-100 confirm-order-btn" style="background: linear-gradient(135deg, #eab308, #fbbf24); color: white; border: none; font-weight: 700; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3); transition: all 0.3s ease; position: relative; overflow: hidden;">
+                            <i class="fas fa-check-circle me-2"></i>XÁC NHẬN ĐẶT HÀNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #000033, #000055); color: white; padding: 1.25rem;">
+                        <h4 class="mb-0 fw-bold" style="color: white;">
+                            <i class="fas fa-shopping-bag me-2" style="color: white;"></i>Đơn hàng (@Model.CartItems.Count sản phẩm)
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div style="max-height: 280px; overflow-y: auto; margin-bottom: 1.5rem; padding-right: 0.5rem;">
+                            @foreach (var item in Model.CartItems)
+                            {
+                                var imageUrl = item.Variant.ProductImages?.FirstOrDefault()?.ImageUrl ?? "/images/placeholder.jpg";
+                                <div class="d-flex align-items-center mb-3 p-2" style="background-color: var(--bg-main); border-radius: var(--radius-md);">
+                                    <img src="@Url.Content(imageUrl)"
+                                         alt="@item.Variant.Product.ProductName"
+                                         style="width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                                    <div class="ms-3 flex-grow-1">
+                                        <div class="fw-bold" style="color: var(--text-primary); font-size: 0.95rem;">@item.Variant.Product.ProductName</div>
+                                        <small style="color: var(--text-secondary);">
+                                            <i class="fas fa-palette me-1" style="color: #000033;"></i>@item.Variant.Color |
+                                            <i class="fas fa-hashtag me-1" style="color: #000033;"></i>SL: @item.Quantity
+                                        </small>
+                                    </div>
+                                    <div class="fw-bold" style="color: #dc2626;">
+                                        @((item.Quantity * item.Variant.Price).ToString("N0"))đ
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr style="border-color: var(--border); opacity: 1; margin: 1.5rem 0;">
+
+                        @if (string.IsNullOrEmpty(Model.AppliedPromoCode))
+                        {
+                            <div class="mb-3">
+                                <label for="promoCode" class="form-label fw-bold" style="color: var(--text-primary);">
+                                    <i class="fas fa-tags me-2" style="color: #eab308;"></i>Mã giảm giá
+                                </label>
+                                <div class="input-group">
+                                    <input type="text"
+                                           name="promoCode"
+                                           id="promoCode"
+                                           class="form-control promo-input"
+                                           placeholder="Nhập mã giảm giá"
+                                           style="background-color: var(--bg-main); border: 2px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md) 0 0 var(--radius-md);" />
+                                    <button type="submit"
+                                            class="btn apply-promo-btn"
+                                            formaction="@Url.Action("ApplyPromoCode", "Checkout")"
+                                            style="background: linear-gradient(135deg, #000033, #000055); color: white; border: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-weight: 600;">
+                                        <i class="fas fa-check me-1"></i>Áp dụng
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-3" style="background: linear-gradient(90deg, rgba(0, 200, 83, 0.1) 0%, rgba(0, 200, 83, 0.05) 100%); border-radius: var(--radius-md); border-left: 4px solid var(--success);">
+                                <div>
+                                    <i class="fas fa-tag me-2" style="color: var(--success);"></i>
+                                    Mã: <strong style="color: var(--success);">@Model.AppliedPromoCode</strong>
+                                </div>
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        formaction="@Url.Action("RemovePromoCode", "Checkout")"
+                                        style="border-radius: var(--radius-md);">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        }
+
+                        <hr style="border-color: var(--border); opacity: 1; margin: 1.5rem 0;">
+
+                        <div class="d-flex justify-content-between mb-2" style="color: var(--text-secondary);">
+                            <span><i class="fas fa-shopping-basket me-2" style="color: #000033;"></i>Tạm tính</span>
+                            <span style="font-weight: 600; color: var(--text-primary);">@Model.SubTotalAmount.ToString("N0") VNĐ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3" style="color: var(--success);">
+                            <span><i class="fas fa-gift me-2"></i>Giảm giá</span>
+                            <strong>- @Model.DiscountAmount.ToString("N0") VNĐ</strong>
+                        </div>
+
+                        <hr style="border-color: var(--border); opacity: 1; border-width: 2px; margin: 1.5rem 0;">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);">
+                                <i class="fas fa-money-bill-wave me-2" style="color: #eab308;"></i>Tổng cộng
+                            </span>
+                            <strong style="font-size: 1.5rem; font-weight: 800; color: #dc2626;">
+                                @Model.TotalAmount.ToString("N0") VNĐ
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Input focus effects - CHUYỂN VIỀN SANG XANH ĐEN */
+    .checkout-input:focus {
+        border-color: #000033 !important;
+        box-shadow: 0 0 0 3px rgba(0, 0, 51, 0.1) !important;
+        outline: none;
+    }
+
+    .promo-input:focus {
+        border-color: #eab308 !important;
+        box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.1) !important;
+        outline: none;
+    }
+
+    /* Payment option hover - CHUYỂN VIỀN SANG XANH ĐEN */
+    .payment-option:hover {
+        border-color: #000033 !important;
+        background-color: rgba(0, 0, 51, 0.05) !important;
+        transform: translateX(4px);
+    }
+
+    /* Confirm order button ripple effect - GIỮ NGUYÊN */
+    .confirm-order-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .confirm-order-btn:hover::before {
+        width: 400px;
+        height: 400px;
+    }
+
+    .confirm-order-btn:hover {
+        transform: translateY(-3px) !important;
+        box-shadow: 0 8px 24px rgba(234, 179, 8, 0.4) !important;
+    }
+
+    .confirm-order-btn:active {
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3) !important;
+    }
+
+    /* Apply promo button hover - CHUYỂN SANG GRADIENT XANH ĐEN NHẠT HƠN */
+    .apply-promo-btn:hover {
+        background: linear-gradient(135deg, #000055, #000077) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 51, 0.3);
+    }
+</style>

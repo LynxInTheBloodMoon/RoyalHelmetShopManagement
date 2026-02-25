@@ -1,0 +1,95 @@
+﻿@model RoyalHelmetShop.Models.ProductVariant
+
+@{
+    ViewData["Title"] = "Tạo biến thể mới";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Thêm biến thể mới</h3>
+            <p class="text-secondary small mb-0">Tạo phiên bản (Màu/Size) cho sản phẩm.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-cubes me-2"></i>Thông tin chi tiết</h6>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="ProductId" class="form-label fw-bold text-navy">Sản phẩm gốc <span class="text-danger">*</span></label>
+                        <select asp-for="ProductId" class="form-select form-select-lg" asp-items="ViewBag.ProductId">
+                            <option value="">-- Chọn sản phẩm --</option>
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Price" class="form-label fw-bold text-navy">Giá bán <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input asp-for="Price" class="form-control" placeholder="0" type="number" />
+                                <span class="input-group-text bg-light text-muted fw-bold">VNĐ</span>
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ListPrice" class="form-label fw-bold text-navy">Giá niêm yết</label>
+                            <div class="input-group">
+                                <input asp-for="ListPrice" class="form-control" placeholder="0" type="number" />
+                                <span class="input-group-text bg-light text-muted fw-bold">VNĐ</span>
+                            </div>
+                            <div class="form-text">Để trống nếu không giảm giá.</div>
+                            <span asp-validation-for="ListPrice" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Color" class="form-label fw-bold text-navy">Màu sắc <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-palette text-secondary"></i></span>
+                                <input asp-for="Color" class="form-control" placeholder="VD: Đen nhám, Trắng..." />
+                            </div>
+                            <span asp-validation-for="Color" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Size" class="form-label fw-bold text-navy">Kích cỡ (Size) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-ruler text-secondary"></i></span>
+                                <input asp-for="Size" class="form-control" placeholder="VD: L, XL, FreeSize..." />
+                            </div>
+                            <span asp-validation-for="Size" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-light border px-4 fw-bold text-secondary">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                            <i class="fas fa-save me-2"></i> Tạo biến thể
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

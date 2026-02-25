@@ -1,0 +1,96 @@
+﻿@model RoyalHelmetShop.Models.Promotion
+
+@{
+    ViewData["Title"] = "Tạo mã khuyến mãi";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại danh sách">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Tạo chương trình khuyến mãi</h3>
+            <p class="text-secondary small mb-0">Thiết lập mã giảm giá mới cho khách hàng.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="mb-0 fw-bold text-navy">
+                    <i class="fas fa-gift me-2"></i> Thông tin mã giảm giá
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="PromoCode" class="form-label fw-bold text-navy small">Mã Code <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-ticket-alt text-muted"></i></span>
+                                <input asp-for="PromoCode" class="form-control fw-bold font-monospace text-uppercase" placeholder="VD: TET2025" required />
+                            </div>
+                            <span asp-validation-for="PromoCode" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PromotionType" class="form-label fw-bold text-navy small">Loại giảm giá <span class="text-danger">*</span></label>
+                            <select asp-for="PromotionType" class="form-select">
+                                <option value="PERCENTAGE">Giảm theo %</option>
+                                <option value="FIXED_AMOUNT">Giảm tiền mặt (VNĐ)</option>
+                            </select>
+                            <span asp-validation-for="PromotionType" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Value" class="form-label fw-bold text-navy small">Giá trị giảm <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input asp-for="Value" class="form-control fw-bold text-success" type="number" min="0" placeholder="Nhập số tiền hoặc %..." required />
+                            <span class="input-group-text bg-light text-muted fw-bold">VNĐ / %</span>
+                        </div>
+                        <span asp-validation-for="Value" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold text-navy small">Mô tả chương trình</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="VD: Giảm giá 10% cho đơn hàng từ 500k..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="StartDate" class="form-label fw-bold text-navy small">Ngày bắt đầu <span class="text-danger">*</span></label>
+                            <input asp-for="StartDate" class="form-control" type="datetime-local" required />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EndDate" class="form-label fw-bold text-navy small">Ngày kết thúc <span class="text-danger">*</span></label>
+                            <input asp-for="EndDate" class="form-control" type="datetime-local" required />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-light border px-4 fw-bold text-secondary">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">
+                            <i class="fas fa-check-circle me-2"></i> Tạo mã ngay
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

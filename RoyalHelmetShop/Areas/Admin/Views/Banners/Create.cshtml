@@ -1,0 +1,123 @@
+﻿@model RoyalHelmetShop.Models.Banner
+
+@{
+    ViewData["Title"] = "Thêm Banner Mới";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Thêm Banner Mới</h3>
+            <p class="text-secondary small mb-0">Tải lên hình ảnh quảng cáo cho trang chủ.</p>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Create" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
+
+    <div class="container-fluid px-0">
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-image me-2"></i>Nguồn hình ảnh</h6>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div class="upload-zone p-4 bg-light border border-2 border-dashed rounded text-center position-relative mb-4" style="cursor: pointer;">
+                            <div style="pointer-events: none;">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h6 class="fw-bold text-navy">Cách 1: Tải ảnh từ máy tính (Khuyên dùng)</h6>
+                                <p class="text-muted small mb-3">Hỗ trợ JPG, PNG, WEBP. Tối đa 2MB.</p>
+                                <button type="button" class="btn btn-primary btn-sm px-4">Chọn ảnh ngay</button>
+                            </div>
+                            <input type="file" name="imageFile" id="imageInput" class="form-control" accept="image/*"
+                                   style="opacity: 0; position: absolute; top:0; left:0; width:100%; height:100%; cursor: pointer; z-index: 10;" />
+                        </div>
+
+                        <div id="imagePreviewContainer" class="d-none text-center mb-4">
+                            <span class="badge bg-success mb-2">Ảnh đã chọn:</span>
+                            <div class="border rounded p-2 d-inline-block bg-white">
+                                <img id="imagePreview" src="#" alt="Preview" class="img-fluid" style="max-height: 200px;" />
+                            </div>
+                        </div>
+
+                        <div class="text-center position-relative mb-4">
+                            <hr class="text-muted opacity-25">
+                            <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small fw-bold">HOẶC</span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="ImageUrl" class="form-label fw-bold text-secondary small text-uppercase">Cách 2: Dán đường dẫn (Link) ảnh online</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-link text-muted"></i></span>
+
+                                <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/banner.jpg" data-val="false" />
+                            </div>
+                            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-info-circle me-2"></i>Cấu hình hiển thị</h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-4">
+                            <label asp-for="LinkUrl" class="form-label fw-bold text-navy">Link đích (Khi bấm vào)</label>
+                            <input asp-for="LinkUrl" class="form-control" placeholder="VD: /Product/Details/5" />
+                            <span asp-validation-for="LinkUrl" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="SortOrder" class="form-label fw-bold text-navy">Thứ tự hiển thị</label>
+                            <input asp-for="SortOrder" class="form-control fw-bold" type="number" value="0" />
+                            <span asp-validation-for="SortOrder" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-auto">
+                            <a asp-action="Index" class="btn btn-light border px-4 fw-bold text-secondary">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> Lưu Banner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('imageInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    document.getElementById('imagePreviewContainer').classList.remove('d-none');
+                    preview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    <style>
+        .upload-zone:hover {
+            background-color: #f8f9fa !important;
+            border-color: #0d6efd !important;
+        }
+    </style>
+}

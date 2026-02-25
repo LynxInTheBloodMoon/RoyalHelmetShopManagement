@@ -1,0 +1,163 @@
+﻿@model RoyalHelmetShop.Models.ProductVariant
+
+@{
+    ViewData["Title"] = "Chỉnh sửa biến thể";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-light border shadow-sm rounded-circle" title="Quay lại">
+            <i class="fas fa-arrow-left text-secondary"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold text-navy mb-0">Chỉnh sửa biến thể</h3>
+            <p class="text-secondary small mb-0">
+                Sản phẩm: <span class="fw-bold text-dark">@(Model.Product?.ProductName ?? "Không xác định")</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["AlertMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+        <i class="fas fa-check-circle me-2"></i> @TempData["AlertMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-pen me-2"></i>Thông tin chi tiết</h6>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="VariantId" />
+                    <input type="hidden" asp-for="ProductId" />
+                    <input type="hidden" asp-for="Sku" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary small text-uppercase">Mã SKU</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-barcode text-muted"></i></span>
+                            <input asp-for="Sku" class="form-control bg-light text-navy fw-bold" readonly />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Price" class="form-label fw-bold text-navy small">Giá bán</label>
+                            <input asp-for="Price" class="form-control fw-bold text-success" type="number" />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="ListPrice" class="form-label fw-bold text-navy small">Giá gốc</label>
+                            <input asp-for="ListPrice" class="form-control text-muted text-decoration-line-through" type="number" />
+                            <span asp-validation-for="ListPrice" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Color" class="form-label fw-bold text-navy small">Màu sắc</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-palette text-secondary"></i></span>
+                                <input asp-for="Color" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Color" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Size" class="form-label fw-bold text-navy small">Kích cỡ</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-ruler text-secondary"></i></span>
+                                <input asp-for="Size" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Size" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="StockQuantity" class="form-label fw-bold text-navy small">Tồn kho</label>
+                        <input asp-for="StockQuantity" class="form-control fw-bold" type="number" />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
+                            <i class="fas fa-save me-2"></i> Cập nhật thông tin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-navy"><i class="fas fa-images me-2"></i>Thư viện ảnh</h6>
+                <span class="badge bg-light text-secondary border">@Model.ProductImages?.Count() ảnh</span>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-controller="ProductImages" asp-action="Create" method="post" enctype="multipart/form-data" class="mb-4">
+                    <input type="hidden" name="variantId" value="@Model.VariantId" />
+                    <div class="upload-area p-4 bg-light border border-2 border-dashed rounded text-center">
+                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-3"></i>
+                        <h6 class="fw-bold text-navy">Kéo thả hoặc chọn ảnh để tải lên</h6>
+                        <input type="file" name="file" class="form-control d-none" id="fileUpload" accept="image/*" onchange="this.form.submit()" required />
+                        <label for="fileUpload" class="btn btn-outline-primary btn-sm px-4 mt-2">Chọn tệp tin</label>
+                        <div class="small text-muted mt-2">Hỗ trợ JPG, PNG, WEBP (Max 2MB)</div>
+                    </div>
+                </form>
+
+                <div class="row row-cols-2 row-cols-md-3 g-3">
+                    @if (Model.ProductImages != null && Model.ProductImages.Any())
+                    {
+                        @foreach (var image in Model.ProductImages)
+                        {
+                            <div class="col">
+                                <div class="card border-0 shadow-sm position-relative overflow-hidden img-container-admin h-100">
+                                    <img src="@Url.Content(image.ImageUrl)" class="card-img-top h-100 object-fit-cover" style="min-height: 150px;" alt="Product Image">
+
+                                    <form asp-controller="ProductImages" asp-action="Delete" asp-route-id="@image.ImageId" method="post"
+                                          class="img-delete-button position-absolute top-50 start-50 translate-middle"
+                                          onsubmit="return confirm('Xóa ảnh này?');">
+                                        <button type="submit" class="btn btn-danger btn-sm rounded-circle shadow">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+
+                                    @if (image.IsCover)
+                                    {
+                                        <span class="badge bg-success position-absolute bottom-0 start-0 m-2 shadow-sm">Ảnh bìa</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-image fa-3x text-light mb-3"></i>
+                            <p class="text-muted">Chưa có hình ảnh nào.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

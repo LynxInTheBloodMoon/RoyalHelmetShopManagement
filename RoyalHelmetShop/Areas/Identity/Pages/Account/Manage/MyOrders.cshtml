@@ -1,0 +1,151 @@
+﻿@page
+@model RoyalHelmetShop.Areas.Identity.Pages.Account.Manage.MyOrdersModel
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    ViewData["ActivePage"] = ManageNavPages.MyOrders;
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="mb-4">
+            <h3 class="fw-bold" style="color: #000033;">
+                <i class="fas fa-shopping-bag me-2" style="color: #eab308;"></i>Lịch sử đơn hàng
+            </h3>
+            <p class="text-muted">Theo dõi trạng thái và lịch sử mua hàng của bạn</p>
+        </div>
+
+        @if (!Model.Orders.Any())
+        {
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-shopping-bag" style="font-size: 5rem; color: #cbd5e1; opacity: 0.5;"></i>
+                </div>
+                <h4 style="color: #000033;">Chưa có đơn hàng nào</h4>
+                <p class="text-muted" style="max-width: 400px; margin: 1rem auto;">
+                    Bạn chưa có đơn hàng nào. Hãy khám phá các sản phẩm tuyệt vời của chúng tôi!
+                </p>
+                <a asp-area="" asp-controller="Product" asp-action="Index" class="btn btn-lg mt-3 shadow-sm"
+                   style="background: linear-gradient(135deg, #eab308, #fbbf24); color: #000033; font-weight: 700; border: none;">
+                    <i class="fas fa-shopping-cart me-2"></i>Mua sắm ngay
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm" style="overflow: hidden; border-radius: var(--radius-lg);">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead style="background: linear-gradient(135deg, #000033, #000055); color: white;">
+                            <tr>
+                                <th class="p-3 fw-bold">
+                                    <i class="fas fa-barcode me-2" style="color: #eab308;"></i>Mã đơn
+                                </th>
+                                <th class="p-3 fw-bold">
+                                    <i class="fas fa-calendar-alt me-2" style="color: #eab308;"></i>Ngày đặt
+                                </th>
+                                <th class="p-3 fw-bold">
+                                    <i class="fas fa-money-bill-wave me-2" style="color: #eab308;"></i>Tổng tiền
+                                </th>
+                                <th class="p-3 fw-bold">
+                                    <i class="fas fa-info-circle me-2" style="color: #eab308;"></i>Trạng thái
+                                </th>
+                                <th class="p-3 fw-bold text-center">
+                                    <i class="fas fa-cog me-2" style="color: #eab308;"></i>Thao tác
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr style="border-bottom: 1px solid var(--border);">
+                                    <td class="p-3">
+                                        <strong style="color: #000033; font-family: 'Courier New', monospace; font-size: 1.1rem;">
+                                            #@order.OrderCode
+                                        </strong>
+                                    </td>
+                                    <td class="p-3 text-muted" style="font-weight: 500;">
+                                        @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+                                    <td class="p-3">
+                                        <strong style="color: #dc2626; font-size: 1.05rem;">
+                                            @order.TotalAmount.ToString("N0") ₫
+                                        </strong>
+                                    </td>
+                                    <td class="p-3">
+                                        @if (order.OrderStatus == "DELIVERED")
+                                        {
+                                            <span class="badge bg-success" style="padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                                                <i class="fas fa-check-circle me-1"></i>Đã giao
+                                            </span>
+                                        }
+                                        else if (order.OrderStatus == "PENDING" || order.OrderStatus == "PENDING_PAYMENT")
+                                        {
+                                            /* Màu Vàng cho trạng thái Chờ */
+                                            <span class="badge" style="background-color: #eab308; color: #000033; padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                                                <i class="fas fa-clock me-1"></i>Chờ xử lý
+                                            </span>
+                                        }
+                                        else if (order.OrderStatus == "SHIPPED")
+                                        {
+                                            /* Màu Xanh Đen cho trạng thái Đang giao */
+                                            <span class="badge" style="background-color: #000033; color: white; padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                                                <i class="fas fa-shipping-fast me-1"></i>Đang giao
+                                            </span>
+                                        }
+                                        else if (order.OrderStatus == "CANCELLED")
+                                        {
+                                            <span class="badge bg-danger" style="padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                                                <i class="fas fa-times-circle me-1"></i>Đã hủy
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary" style="padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                                                @order.OrderStatus
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="p-3 text-center">
+                                        <a asp-area=""
+                                           asp-controller="Checkout"
+                                           asp-action="Details"
+                                           asp-route-id="@order.OrderId"
+                                           class="btn btn-sm fw-bold view-detail-btn"
+                                           style="border: 2px solid #000033; color: #000033; border-radius: var(--radius-md); padding: 0.4rem 1rem;">
+                                            <i class="fas fa-eye me-1"></i>Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mt-4 p-4" style="background-color: rgba(0, 0, 51, 0.03); border-radius: var(--radius-lg); border-left: 5px solid #000033;">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-lightbulb me-3 mt-1" style="color: #eab308; font-size: 1.5rem;"></i>
+                    <div>
+                        <strong style="color: #000033; font-size: 1.1rem;">Mẹo mua sắm</strong>
+                        <ul class="mb-0 mt-2 small text-muted" style="padding-left: 1.25rem;">
+                            <li>Bạn có thể xem chi tiết để theo dõi mã vận đơn.</li>
+                            <li>Nếu cần hỗ trợ gấp, vui lòng liên hệ Hotline: <span style="color: #000033; font-weight: 700;">0903 89 14 99</span>.</li>
+                            <li>Đơn hàng "Chờ xử lý" có thể hủy trong vòng 30 phút.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* Hover nút Chi tiết */
+    .view-detail-btn:hover {
+        background-color: #000033 !important;
+        color: #ffffff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+</style>

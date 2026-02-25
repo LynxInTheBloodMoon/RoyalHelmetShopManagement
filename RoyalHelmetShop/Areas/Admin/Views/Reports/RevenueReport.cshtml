@@ -1,0 +1,147 @@
+﻿@model List<RoyalHelmetShop.Models.Order>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Báo cáo Doanh thu</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            padding: 20px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+
+        /* Tùy chỉnh khi IN */
+        @@media print {
+            .no-print {
+                display: none;
+            }
+
+            .chart-container {
+                page-break-inside: avoid;
+            }
+            /* Tránh bị ngắt trang giữa biểu đồ */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="no-print mb-3 d-flex justify-content-between align-items-center">
+            <a href="javascript:window.history.back()" class="btn btn-secondary"> Quay lại</a>
+            <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> In Báo cáo</button>
+        </div>
+
+        <div class="header">
+            <h2>ROYAL HELMET SHOP</h2>
+            <h4>BÁO CÁO DOANH THU & BIỂU ĐỒ</h4>
+            <p>Từ ngày: @ViewBag.StartDate.ToString("dd/MM/yyyy") - Đến ngày: @ViewBag.EndDate.ToString("dd/MM/yyyy")</p>
+        </div>
+
+        <div class="card mb-4 chart-container shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-center mb-3">Biểu đồ diễn biến doanh thu</h5>
+                <div style="height: 300px; width: 100%;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="mb-3">Chi tiết giao dịch:</h5>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã Đơn hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Khách hàng</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>@item.OrderCode</td>
+                        <td>@item.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.ReceiverName</td>
+                        <td class="text-end">@item.TotalAmount.ToString("N0") VNĐ</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="4" class="text-end">TỔNG DOANH THU:</td>
+                    <td class="text-end text-danger">@ViewBag.TotalRevenue.ToString("N0") VNĐ</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-6 text-center"></div>
+            <div class="col-6 text-center">
+                <p>Ngày @DateTime.Now.Day tháng @DateTime.Now.Month năm @DateTime.Now.Year</p>
+                <p><strong>Người lập báo cáo</strong></p>
+                <br><br><br>
+                <p>Admin</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Lấy dữ liệu từ ViewBag
+        const labels = @Html.Raw(Json.Serialize(ViewBag.ChartLabels));
+        const data = @Html.Raw(Json.Serialize(ViewBag.ChartValues));
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar', // Hoặc 'line' tùy bạn thích
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)', // Màu xanh
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString('vi-VN') + ' đ';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false } // Ẩn chú thích nếu chỉ có 1 cột
+                }
+            }
+        });
+    </script>
+</body>
+</html>

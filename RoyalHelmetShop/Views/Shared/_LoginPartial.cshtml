@@ -1,0 +1,70 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using RoyalHelmetShop.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        // ==== LOGIC MỚI: LẤY HỌ TÊN NGƯỜI DÙNG ====
+        var currentUser = await UserManager.GetUserAsync(User);
+        // Nếu có FullName thì hiện FullName, nếu không thì hiện Email (User.Identity.Name)
+        var displayName = !string.IsNullOrEmpty(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
+
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+               href="#"
+               id="userDropdown"
+               role="button"
+               data-bs-toggle="dropdown"
+               aria-expanded="false"
+               style="color: #ffffff !important; font-weight: 500;">
+
+                <i class="fas fa-user-circle" style="font-size: 1.5rem; color: var(--accent, #fbbf24);"></i>
+                <span>Xin chào, @displayName</span>
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" aria-labelledby="userDropdown" style="border-radius: 12px; overflow: hidden;">
+                <li class="px-3 py-2 text-muted small" style="background: #f8f9fa; border-bottom: 1px solid #eee;">
+                    Tài khoản của bạn
+                </li>
+
+                <li>
+                    <a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Manage/Index">
+                        <i class="fas fa-user-cog me-2 text-primary"></i> Quản lý tài khoản
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Manage/MyOrders">
+                        <i class="fas fa-box-open me-2 text-success"></i> Đơn hàng của tôi
+                    </a>
+                </li>
+
+                <li><hr class="dropdown-divider my-1"></li>
+
+                <li>
+                    <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                        <button type="submit" class="dropdown-item py-2 text-danger fw-bold">
+                            <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link fw-medium" asp-area="Identity" asp-page="/Account/Register" style="color: #ffffff !important;">
+                <i class="fas fa-user-plus me-1"></i> Đăng ký
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-medium" asp-area="Identity" asp-page="/Account/Login" style="color: #ffffff !important;">
+                <i class="fas fa-sign-in-alt me-1"></i> Đăng nhập
+            </a>
+        </li>
+    }
+</ul>

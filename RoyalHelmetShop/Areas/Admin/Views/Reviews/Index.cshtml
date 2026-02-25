@@ -1,0 +1,184 @@
+﻿@model IEnumerable<RoyalHelmetShop.Models.Review>
+
+@{
+    ViewData["Title"] = "Quản lý Đánh giá";
+    Layout = "/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@if (TempData["AlertMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-check-circle me-2"></i> @TempData["AlertMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-lg-4 mb-3 mb-lg-0">
+        <h3 class="fw-bold text-navy mb-1">Đánh giá khách hàng</h3>
+        <p class="text-secondary small mb-0">Quản lý phản hồi và kiểm duyệt nội dung.</p>
+    </div>
+
+    <div class="col-lg-8">
+        <form asp-action="Index" method="get" class="d-flex flex-wrap justify-content-lg-end gap-2 align-items-center">
+            @if (ViewData["CurrentStatus"] != null)
+            {
+                <input type="hidden" name="statusFilter" value="@ViewData["CurrentStatus"]" />
+            }
+
+            <div class="input-group shadow-sm" style="max-width: 300px;">
+                <span class="input-group-text bg-white border-end-0 text-muted ps-3">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" name="searchString" class="form-control border-start-0 ps-0"
+                       placeholder="Tìm theo tên sản phẩm..."
+                       value="@ViewData["CurrentFilter"]">
+                <button class="btn btn-white border border-start-0 fw-bold text-primary" type="submit">Tìm</button>
+            </div>
+
+            <div class="btn-group shadow-sm ms-2">
+                <a asp-action="Index" asp-route-searchString="@ViewData["CurrentFilter"]"
+                   class="btn btn-white border @(ViewData["CurrentStatus"] == null ? "active fw-bold text-primary bg-light" : "text-muted")">
+                    Tất cả
+                </a>
+                <a asp-action="Index" asp-route-statusFilter="VISIBLE" asp-route-searchString="@ViewData["CurrentFilter"]"
+                   class="btn btn-white border @(ViewData["CurrentStatus"] as string == "VISIBLE" ? "active fw-bold text-success bg-light" : "text-muted")">
+                    Đang hiện
+                </a>
+                <a asp-action="Index" asp-route-statusFilter="HIDDEN" asp-route-searchString="@ViewData["CurrentFilter"]"
+                   class="btn btn-white border @(ViewData["CurrentStatus"] as string == "HIDDEN" ? "active fw-bold text-danger bg-light" : "text-muted")">
+                    Đã ẩn
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-navy"><i class="fas fa-comments me-2"></i>Danh sách phản hồi</h6>
+        <span class="badge bg-light text-secondary border">Tổng: @Model.Count()</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-4 border-0 small fw-bold">Khách hàng</th>
+                        <th class="border-0 small fw-bold">Sản phẩm</th>
+                        <th class="border-0 small fw-bold text-center">Đánh giá</th>
+                        <th class="border-0 small fw-bold" style="width: 30%;">Nội dung</th>
+                        <th class="border-0 small fw-bold text-center">Trạng thái</th>
+                        <th class="border-0 small fw-bold text-end pe-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary-soft rounded-circle p-2 me-2 text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                        @(item.User?.UserName?.Substring(0, 1).ToUpper() ?? "?")
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-navy">@(item.User?.UserName ?? "Ẩn danh")</div>
+                                        <div class="small text-muted">@item.CreatedAt.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID" class="text-primary fw-bold text-decoration-none d-inline-block text-truncate" style="max-width: 200px;" title="@item.Product?.ProductName">
+                                    @item.Product?.ProductName
+                                </a>
+                            </td>
+
+                            <td class="text-center text-warning">
+                                <div style="white-space: nowrap;">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= item.Rating)
+                                        {
+                                            <i class="fas fa-star fa-sm"></i>
+                                        }
+                                        else
+                                        {
+
+                                            <i class="far fa-star fa-sm text-muted opacity-25"></i>
+                                        }
+                                    }
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="text-truncate text-secondary" style="max-width: 250px;" title="@item.Comment">
+                                    @item.Comment
+                                </div>
+                                @if (item.ReviewImages != null && item.ReviewImages.Any())
+                                {
+                                    <div class="mt-1">
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-image me-1"></i> @item.ReviewImages.Count ảnh</span>
+                                    </div>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                @if (item.Status == "VISIBLE")
+                                {
+                                    <span class="badge bg-success-soft text-success rounded-pill px-3">Hiển thị</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary text-white rounded-pill px-3">Đã ẩn</span>
+                                }
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@item.ReviewID" class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    <form asp-action="ToggleStatus" asp-route-id="@item.ReviewID" method="post" class="d-inline">
+                                        @if (item.Status == "VISIBLE")
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-warning text-dark" title="Ẩn đánh giá này">
+                                                <i class="fas fa-eye-slash"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Hiện đánh giá này">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        }
+                                    </form>
+
+                                    <form asp-action="Delete" asp-route-id="@item.ReviewID" method="post" class="d-inline" onsubmit="return confirm('Xóa vĩnh viễn đánh giá này?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="far fa-comment-dots fa-3x mb-3 opacity-50"></i>
+        <p class="mb-0">Không tìm thấy đánh giá nào phù hợp.</p>
+        @if (ViewData["CurrentFilter"] != null || ViewData["CurrentStatus"] != null)
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary mt-2">Xóa bộ lọc</a>
+        }
+    </div>
+}
